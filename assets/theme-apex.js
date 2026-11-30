@@ -1013,6 +1013,18 @@
       if (grid && grid.classList && grid.classList.contains("grid") && !grid.id) grid.id = "apex-servers";
     });
     var sum = Math.round(profits.reduce(function (a, b) { return a + b; }, 0) * 10) / 10;
+    // 0.74.4: the signed-in user's own units (my_stats, set by renderOverview) win
+    // over the server-card sum. Absent (old TipBot, view-as) → sum the cards as before.
+    var mine = ov.dataset ? ov.dataset.myProfit : null;
+    var hasMine = mine != null && mine !== "" && isFinite(Number(mine));
+    if (hasMine) {
+      sum = Math.round(Number(mine) * 10) / 10;
+      if (sum === 0) sum = 0;
+      profits = [sum];
+      var mr = String(ov.dataset.myRecord || "").split("-");
+      won = Number(mr[0]) || 0;
+      lost = Number(mr[1]) || 0;
+    }
     var hero = ov.querySelector(".apex-hero");
     if (!hero) {
       hero = doc.createElement("section");
@@ -1025,6 +1037,7 @@
     }
     var num = hero.querySelector(".apex-hero-num");
     var text = profits.length ? fmtUnits(sum) : "\u2014";
+    if (hasMine && sum === 0) text = "+0.0u";
     if (num) {
       num.classList.toggle("pos", sum > 0);
       num.classList.toggle("neg", sum < 0);
@@ -1037,7 +1050,7 @@
       slot.textContent = "";
       var spark = svgLine("apex-spark", running.length === 1 ? [running[0], running[0]] : running, 280, 72);
       spark.setAttribute("role", "img");
-      spark.setAttribute("aria-label", "Units by server");
+      spark.setAttribute("aria-label", hasMine ? "Your units" : "Units by server");
       spark.removeAttribute("aria-hidden");
       slot.appendChild(spark);
     }
@@ -1048,7 +1061,7 @@
     if (qEl) qEl.textContent = queuedKnown ? String(queuedN) : "\u2014";
     if (lEl) lEl.textContent = String(liveN);
     paintNext(nEl);
-    if (won || lost) hero.dataset.apexRecord = won + "-" + lost;
+    if (won || lost || hasMine) hero.dataset.apexRecord = won + "-" + lost;
     if (root.TBCharts && typeof root.TBCharts.mountAll === "function") root.TBCharts.mountAll(ov);
   }
   function armServerHero() {

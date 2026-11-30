@@ -1,3 +1,7 @@
+## 0.74.4
+
+- The Total profit number on Home now shows your own units from the tips you followed.
+
 ## 0.74.3
 
 - The Units calendar has a new look, with weekly totals, a month total, and brighter tiles for bigger days.
