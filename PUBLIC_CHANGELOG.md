@@ -1,3 +1,7 @@
+## 0.74.3
+
+- The Units calendar has a new look, with weekly totals, a month total, and brighter tiles for bigger days.
+
 ## 0.73.4
 
 - The Units calendar on phones shows each day's units in full, with the month controls on one row.
