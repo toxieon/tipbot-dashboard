@@ -1,3 +1,11 @@
+## 0.74.3 · 2026-11-30 · `feat` · Units calendar redesign: week totals and month total
+
+- The Units calendar has a new look: a WEEK column with each week's total units, a big MONTH total in the top corner, and a "Daily profit · U" heading. Day tiles are brighter the bigger the day (up or down), with the units large and centred to two decimals (for example +12.35).
+- Zero days show as a neutral slate tile. Days with no tips stay faint. The footer reads "Brighter = a bigger day · numbers are units", with the active day and tip count on the right.
+- Tapping a day still opens the day list, and the month arrows and collapsible header work as before. The follower calendars use the same component.
+- Desktop tiles are 5:4. On phones (Apex) the eight columns fit at 375px and 390px with every value readable.
+- Tests: `tests/units_cal_mobile.test.js`, e2e `units-cal-mobile.spec.mjs` updated for 2-decimal units and 5:4 tiles.
+
 ## 0.74.2 · 2026-11-28 · `fix` · Horses and the race list say "Refreshing" instead of loading forever
 
 - **Stats → Horses** now shows its checkbox and a "Refreshing results…" line straight away, and asks again every 3 seconds, when TipBot says its results copy is still warming up after a restart. Before, only grey cards showed until the results arrived.

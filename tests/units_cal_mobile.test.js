@@ -27,7 +27,7 @@ test("renderCalendar marks day numbers, units and the month tools for mobile CSS
   assert.match(html, /class="cal-hd-tools"/);
   assert.match(html, /class="cal-month-label"/);
   // Desktop inline layout is still the square cell; mobile CSS overrides it.
-  assert.match(html, /class="cal-day"[^>]*style="aspect-ratio:1;/);
+  assert.match(html, /class="cal-day"[^>]*style="aspect-ratio:5\/4;/);
 });
 
 test("Apex scopes the phone Units calendar layout to the calendar panel", () => {

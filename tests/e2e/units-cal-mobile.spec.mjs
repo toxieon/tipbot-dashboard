@@ -1,5 +1,5 @@
 // 0.73.4: Units calendar on phones — day units fully readable, month nav on one
-// row. Desktop (1280) layout stays as it was. Mocked API only; no live session.
+// row. 0.74.3: tiles are 5:4 with a WEEK total column. Mocked API only; no live session.
 // Screenshots go to E2E_SHOTS_DIR (default: the OS temp dir), never into the repo.
 import { test, expect } from "@playwright/test";
 import { startMockSite, authInitScript, installApiMock } from "./mock-server.mjs";
@@ -161,7 +161,7 @@ test.describe("Units calendar mobile layout (Apex)", () => {
         expect(c.clipped, `${c.text} clipped`).toBe(false);
         expect(c.visibleH, c.text).toBeGreaterThanOrEqual(10);
         expect(c.visibleW, c.text).toBeGreaterThanOrEqual(12);
-        expect(c.text).toMatch(/^[+-]\d+\.\d$/);
+        expect(c.text).toMatch(/^([+-]\d+|0)\.\d\d$/);
       }
       expect(m.overflowX).toBeLessThanOrEqual(1);
       expect(m.other.hasPeriod).toBe(true);
@@ -171,7 +171,7 @@ test.describe("Units calendar mobile layout (Apex)", () => {
     });
   }
 
-  test("desktop 1280: square cells and a single-row header stay as they were", async ({ page, context }) => {
+  test("desktop 1280: 5:4 tiles with a WEEK column and a single-row header", async ({ page, context }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const { errors, panel } = await openCalendar(page, context);
     expect(errors).toEqual([]);
@@ -182,8 +182,8 @@ test.describe("Units calendar mobile layout (Apex)", () => {
     expect(m.headerH).toBeLessThan(90);
     expect(m.cells.length).toBe(18);
     for (const c of m.cells) {
-      expect(Math.abs(c.cellW - c.cellH), c.text).toBeLessThan(3);
-      expect(c.cellH, c.text).toBeGreaterThan(80);
+      expect(Math.abs(c.cellW / c.cellH - 1.25), c.text).toBeLessThan(0.05);
+      expect(c.cellH, c.text).toBeGreaterThan(60);
       expect(c.overflow, c.text).toBeLessThanOrEqual(0);
       expect(c.clipped, c.text).toBe(false);
     }

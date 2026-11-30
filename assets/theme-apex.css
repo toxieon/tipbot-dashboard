@@ -1345,11 +1345,40 @@ html[data-theme="apex"]:not([data-apex-motion="on"])::view-transition-new(root){
     line-height: 1.15;
     margin: 0;
   }
-  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-pl {
-    font-size: 0.7rem !important;
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-pl,
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-week {
+    font-size: 0.66rem !important;
     line-height: 1.15;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: -0.055em !important;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+  /* 0.74.3: redesigned calendar — WEEK column, month total, centred units. */
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-day {
+    justify-content: space-between !important;
+    padding: 4px 1px !important;
+  }
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-day,
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-day-empty,
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-week {
+    border-radius: 8px !important;
+  }
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-num {
+    padding-left: 2px;
+  }
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-week {
+    min-height: 56px;
+    padding: 0 1px;
+  }
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-dow {
+    font-size: 0.56rem !important;
+    letter-spacing: 0.06em !important;
+  }
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-month-total {
+    font-size: 1.15rem !important;
+  }
+  html[data-theme="apex"] .panel[data-sec$="calendar"] .cal-kicker {
+    letter-spacing: 0.14em !important;
   }
 }
