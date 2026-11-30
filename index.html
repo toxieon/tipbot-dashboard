@@ -2266,11 +2266,34 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
         servers:data.servers||[],
         follower_servers:data.follower_servers||[],
         theme_prefs:data.theme_prefs||null,
+        my_stats:normMyStats(data.my_stats),
         saved_at:Date.now()
       }));
     }catch(e){}
   }
   const SERVER_STAT_KEYS=["queued","won","lost","profit_units","roi"];
+  // 0.74.4: the signed-in user's OWN units (tips they reacted to / followed), summed
+  // across every server — TipBot 0.109.1+ sends it as top-level `my_stats` on
+  // /api/servers. Missing = backend not on 0.109.1 yet → null ("not available"),
+  // and the Home hero falls back to summing the server cards as before.
+  function normMyStats(m){
+    if(!m || typeof m!=="object") return null;
+    const p=Number(m.profit_units);
+    if(!isFinite(p)) return null;
+    const n=k=>{ const v=Number(m[k]); return isFinite(v)?v:0; };
+    return {won:n("won"),lost:n("lost"),push:n("push"),pending:n("pending"),settled:n("settled"),
+      units_won:n("units_won"),units_lost:n("units_lost"),profit_units:p,staked_units:n("staked_units"),roi:n("roi")};
+  }
+  // lite=1 may leave my_stats out: keep the one we already have (state or cache) so
+  // the hero never flips to the server sum and back. A full (lite=0) answer without
+  // my_stats means TipBot doesn't send it, so clear it.
+  function keepMyStats(data, prev){
+    if(!data) return data;
+    if(normMyStats(data.my_stats)) return data;
+    if(data.lite!==false && prev) data.my_stats=prev;
+    else delete data.my_stats;
+    return data;
+  }
   // Server owners and admins: TipBot DMs them this server's bets list (open bets, live 🔴,
   // results ✅ ❌, then units staked and profit/loss), the same list as the Results DM.
   async function dmBetsList(btn){
@@ -2304,6 +2327,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     STATE.role=data.role;
     STATE.servers=listedOnly(data.servers);
     STATE.followerServers=listedOnly(data.follower_servers);
+    STATE.myStats=normMyStats(data.my_stats);
     if(data.theme_prefs) hydrateTheme(data.theme_prefs);
     else if(opts.armTheme) hydrateTheme(null);
     $("rolebadge").textContent=STATE.role==="owner"?"Owner":(STATE.role==="follower"?"Follower":"Moderator");
@@ -3242,10 +3266,26 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     return follows[0]||null;
   }
 
+  // 0.74.4: Home "Total profit" = the signed-in user's own units (my_stats), not the
+  // servers' tipping records. Apex reads these data-* attributes in armHome().
+  // View-as reuses the owner's /api/servers, so its my_stats is the OWNER's — never
+  // show it there; leave the attributes off and the hero keeps the server-card sum.
+  function paintMyHeroSource(ov){
+    if(!ov) return;
+    const m=STATE.viewAs?null:STATE.myStats;
+    if(m){
+      ov.dataset.myProfit=String(Math.round(m.profit_units*100)/100);
+      ov.dataset.myRecord=m.won+"-"+m.lost;
+    }else{
+      delete ov.dataset.myProfit;
+      delete ov.dataset.myRecord;
+    }
+  }
   function renderOverview(){
     clearDetailTimers();clearLiveTimer();clearGamesTimer();
     panel("overview");const ov=$("overview");ov.innerHTML="";const list=visibleServers();
     const follows=STATE.viewAs?[]:(STATE.followerServers||[]);
+    paintMyHeroSource(ov);
     // Stats is reached from Home only (this tile), never a tab-bar item.
     if(list.length||follows.length){
     const gameTile=document.createElement("button");
@@ -9071,6 +9111,7 @@ async function loadPerms(gid){
       // 0.40.3: lite=1 has no stats — keep the ones we already have (cache/state)
       // so home cards never flash to 0 and the saved stats aren't overwritten.
       keepServerStats(data, (STATE.servers&&STATE.servers.length)?STATE.servers:((cached&&cached.servers)||[]));
+      keepMyStats(data, STATE.myStats||normMyStats(cached&&cached.my_stats));
       keepListedIdentity(data.servers, (STATE.servers&&STATE.servers.length)?STATE.servers:((cached&&cached.servers)||[]));
       keepListedIdentity(data.follower_servers, (STATE.followerServers&&STATE.followerServers.length)?STATE.followerServers:((cached&&cached.follower_servers)||[]));
       writeBootCache(data);
@@ -9107,6 +9148,9 @@ async function loadPerms(gid){
           const full=await r2.json();
           keepListedIdentity(full.servers, STATE.servers);
           keepListedIdentity(full.follower_servers, STATE.followerServers);
+          if(full.lite==null) full.lite=false;
+          keepMyStats(full, STATE.myStats);
+          STATE.myStats=normMyStats(full.my_stats);
           writeBootCache(full);
           noteOps(full);
           if(window.TBGlobalFlags) TBGlobalFlags.ingest(full);

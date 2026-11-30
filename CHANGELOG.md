@@ -1,3 +1,11 @@
+## 0.74.4 · 2026-11-30 · `fix` · Home Total profit shows your own units
+
+- The big **Total profit** number at the top of Home (and its small chart) now shows the signed-in user's own units from the tips they reacted to or followed, across all their servers. It comes from `my_stats` on `GET /api/servers` (TipBot 0.109.1+). Someone who followed nothing sees +0.0u, not the server's record.
+- Server cards are unchanged: each still shows that server's W–L, profit and ROI.
+- If TipBot doesn't send `my_stats` yet, the top number falls back to the old sum of the server cards. A lite list without it keeps the last known figure; it is also kept in the boot cache so the number doesn't flicker on load.
+- The owner's "Viewing as" preview never shows the owner's own figure; it keeps the server-card sum, because `/api/servers` has no data for the previewed person.
+- Tests: `tests/home_my_stats.test.js`, e2e `home-my-stats.spec.mjs` (followed nothing, followed some, older TipBot, view-as).
+
 ## 0.74.3 · 2026-11-30 · `feat` · Units calendar redesign: week totals and month total
 
 - The Units calendar has a new look: a WEEK column with each week's total units, a big MONTH total in the top corner, and a "Daily profit · U" heading. Day tiles are brighter the bigger the day (up or down), with the units large and centred to two decimals (for example +12.35).
