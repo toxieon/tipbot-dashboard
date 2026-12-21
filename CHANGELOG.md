@@ -1,3 +1,8 @@
+## 0.74.5 · 2026-12-21 · `feat` · NFL TD picks tab for people the owner grants it to
+
+- A new **NFL TD picks** row in the settings menu opens a personal page: hits minus misses, strike rate against chance, a month calendar with the net for each game day, a day view with games and picks, and a by-position table.
+- It only appears when `GET /api/me` lists `td_picks` in `user_features` for the signed-in person (TipBot 0.117.1+). The data comes from `GET /api/me/td-picks`, which TipBot serves only to that person; a 404 hides the row. Nothing is stored on the device and nothing opens a new tab.
+
 ## 0.74.4 · 2026-11-30 · `fix` · Home Total profit shows your own units
 
 - The big **Total profit** number at the top of Home (and its small chart) now shows the signed-in user's own units from the tips they reacted to or followed, across all their servers. It comes from `my_stats` on `GET /api/servers` (TipBot 0.109.1+). Someone who followed nothing sees +0.0u, not the server's record.
