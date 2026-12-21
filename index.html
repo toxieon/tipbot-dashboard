@@ -1438,6 +1438,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
           <div class="dd-label">Settings</div>
           <a class="dd-item" href="./welcome/" style="color:inherit;text-decoration:none">Public site <span style="color:var(--faint)">›</span></a>
           <div class="dd-item" id="dd-marketplace" role="button" tabindex="0">Marketplace <span class="gf-badge" id="dd-marketplace-badge" hidden>Off for users</span> <span style="color:var(--faint)">›</span></div>
+          <div class="dd-item" id="dd-tdpicks" role="button" tabindex="0" hidden>NFL TD picks <span style="color:var(--faint)">›</span></div>
           <div class="dd-item" id="dd-viewas">View as… <span style="color:var(--faint)">›</span></div>
           <div id="dd-global" hidden></div>
           <div id="viewas-list" hidden><div class="dd-label">View as server</div><div id="viewas-servers"></div></div>
@@ -1474,6 +1475,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     <div id="mytips" hidden></div>
     <div id="discover" hidden></div>
     <div id="marketplace" hidden></div>
+    <div id="tdpicks" hidden></div>
     <div id="upcoming" hidden></div>
     <div id="flive" hidden></div>
     <div id="builder" hidden></div>
@@ -1855,6 +1857,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
   const ERR={bad_state:"Login expired — please try again.",login_failed:"Discord login failed — please try again.",not_authorised:"That account isn't an owner or moderator of a TipBot server.",region_declined:"Sorry, Tipdash is only open to people in Australia right now. If you are in Australia and think this is wrong, contact the TipBot team."};
   let STATE={role:null,servers:[],followerServers:[],viewAs:null,players:{},bookies:[],playerMeta:{},god:false};
   STATE.ops=false;
+  STATE.userFeatures=[];
   const godOn=()=>STATE.god&&STATE.ops===true&&!STATE.viewAs;
   let BUILD={guildId:null,serverName:null,game:null,tab:"Disposals",legs:[],autoLines:false};
   // Multi-tip batch: tipsters accumulate finished tips, then schedule once (optional Trickle).
@@ -1958,7 +1961,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     if(!(unitSize>0)||!(dollars>0))return 0; return roundHalfUp(dollars/unitSize,2); }
 
   const show=s=>{for(const x of ["login","loading","app"])$(x).hidden=(x!==s);};
-  const panel=p=>{for(const x of ["overview","detail","followers","follower","mytips","discover","marketplace","stats","builder","upcoming","settings","predictor","ops","flive"])$(x).hidden=(x!==p); if(p!=="flive"&&window.FollowerLivePage)FollowerLivePage.stop(); if(p!=="builder"){ const lt=$("tray"); if(lt&&!lt.hidden){ lt.hidden=true; try{ syncTrayStack(); }catch(_){} } } if(p!=="follower"&&typeof unmountFollowerPromoChip==="function")unmountFollowerPromoChip(); const hc=(STATE.servers||[]).length+(STATE.followerServers||[]).length; const isHome=p==="overview"||(hc<=1&&(p==="detail"||p==="follower")); $("gear").hidden=!isHome; if(p!=="stats"&&window.TBHorseResults&&typeof TBHorseResults.stop==="function")TBHorseResults.stop();};
+  const panel=p=>{for(const x of ["overview","detail","followers","follower","mytips","discover","marketplace","tdpicks","stats","builder","upcoming","settings","predictor","ops","flive"])$(x).hidden=(x!==p); if(p!=="flive"&&window.FollowerLivePage)FollowerLivePage.stop(); if(p!=="builder"){ const lt=$("tray"); if(lt&&!lt.hidden){ lt.hidden=true; try{ syncTrayStack(); }catch(_){} } } if(p!=="follower"&&typeof unmountFollowerPromoChip==="function")unmountFollowerPromoChip(); const hc=(STATE.servers||[]).length+(STATE.followerServers||[]).length; const isHome=p==="overview"||(hc<=1&&(p==="detail"||p==="follower")); $("gear").hidden=!isHome; if(p!=="stats"&&window.TBHorseResults&&typeof TBHorseResults.stop==="function")TBHorseResults.stop();};
 
   // ── Back button / swipe-back stays in the app (0.43.1) ───────────────────────────
   // Every view opener calls navNote(hash, restore). We track the browser history with our
@@ -2011,6 +2014,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     if(m[0]==="mytips") return openMyTips(), true;
     if(m[0]==="discover") return openDiscover(), true;
     if(m[0]==="marketplace"){ if(!marketplaceShown()) return enterHome(), true; let mid=""; try{ mid=m[1]?decodeURIComponent(m[1]):""; }catch(_){ mid=""; } return openMarketplace(mid), true; }
+    if(m[0]==="nfl-td-picks") return openTdPicks(), true;
     if(m[0]==="following") return openFollowerAllView(), true;
     if(m[0]==="settings") return openOwnerSettings(), true;
     if(m[0]==="predictor") return openPredictor(), true;
@@ -2053,7 +2057,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     };
   }
   function swipeBackPanel(){
-    const ids=["overview","stats","detail","followers","follower","mytips","discover","marketplace","upcoming","builder","settings","predictor","ops","flive"];
+    const ids=["overview","stats","detail","followers","follower","mytips","discover","marketplace","tdpicks","upcoming","builder","settings","predictor","ops","flive"];
     for(const id of ids){ const p=$(id); if(p&&!p.hidden) return p; }
     return null;
   }
@@ -2639,6 +2643,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
   }
   function refreshGuildIdentity(){
     if(STATE.ops!==true && getToken()) loadSessionOps();
+    else if(getToken() && !STATE.ufLoaded) loadUserFeatures();
     if(document.hidden||!getToken()||!window.GuildProfile) return;
     if(IDENTITY_LIST_FETCH) return;
     if(!GuildProfile.stale(identityAttemptAt(), Date.now(), IDENTITY_STALE_MS)) return;
@@ -2748,6 +2753,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
   }
   function paintGlobalChrome(){
     paintMarketplaceEntry();
+    paintTdPicksEntry();
     paintBuildEntries();
     syncGlobalSession();
     if(window.ApexTheme && typeof ApexTheme.paintNav==="function"){ try{ ApexTheme.paintNav(); }catch(e){} }
@@ -2763,6 +2769,40 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     try{ enterHome(); }catch(e){}
     ENFORCING=false;
   }
+  // Per-person features. The server lists only the ones the signed-in person holds (GET /api/me
+  // user_features) and is the real lock: the data route is 404 for anyone else. This only decides
+  // whether the menu row shows. Nothing is stored on the device.
+  let UF_LOAD=null;
+  function userHas(f){ return Array.isArray(STATE.userFeatures) && STATE.userFeatures.indexOf(f)>=0; }
+  function noteUserFeatures(me){
+    const list=(me && Array.isArray(me.user_features))?me.user_features.filter(x=>typeof x==="string"):[];
+    STATE.userFeatures=list; STATE.ufLoaded=true; paintTdPicksEntry();
+  }
+  function loadUserFeatures(){
+    if(!getToken()) return Promise.resolve([]);
+    if(UF_LOAD) return UF_LOAD;
+    UF_LOAD=(async function(){
+      try{ const r=await api("/api/me",{timeoutMs:8000,retries:1}); if(r&&r.ok) noteUserFeatures(await r.json()); }catch(e){}
+      return STATE.userFeatures;
+    })();
+    UF_LOAD.then(function(){ UF_LOAD=null; },function(){ UF_LOAD=null; });
+    return UF_LOAD;
+  }
+  function paintTdPicksEntry(){ const el=$("dd-tdpicks"); if(el) el.hidden=!userHas("td_picks")||!!STATE.viewAs; }
+  async function openTdPicks(){
+    if(!STATE.userFeatures.length && getToken()) await loadUserFeatures();
+    if(!userHas("td_picks")||STATE.viewAs) return enterHome();
+    navNote("#/nfl-td-picks", ()=>openTdPicks());
+    $("dropdown").hidden=true; $("gear").setAttribute("aria-expanded","false");
+    panel("tdpicks"); show("app");
+    try{ await TD.load("td-picks"); }catch(e){ $("tdpicks").innerHTML='<div class="back" id="tdp-back">← Back</div><div class="empty">Couldn\'t load this. Try again in a moment.</div>'; const b=$("tdp-back"); if(b) b.onclick=()=>navBack(()=>enterHome()); return; }
+    window.scrollTo(0,0);
+    try{
+      await TBTdPicks.mount($("tdpicks"),{ call:api, onBack:()=>navBack(()=>enterHome()),
+        onUnavailable:()=>{ STATE.userFeatures=STATE.userFeatures.filter(x=>x!=="td_picks"); paintTdPicksEntry(); enterHome(); } });
+    }catch(e){ if(e&&e.unauth) renderLogin("Session expired."); }
+  }
+  { const el=$("dd-tdpicks"); if(el){ el.onclick=()=>openTdPicks(); el.onkeydown=ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openTdPicks(); } }; } }
   function openMarketplace(id){
     if(!marketplaceShown()) return enterHome();
     const lid=(typeof id==="string")?id:"";
@@ -2850,7 +2890,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
   } }
   $("dd-logout").onclick=async()=>{
     try{ await api("/api/logout",{method:"POST",retries:0,timeoutMs:8000}); }catch(e){}
-    clearToken();STATE.ops=false;if(window.TBOwner&&TBOwner.clearOps)TBOwner.clearOps();syncGlobalSession();paintOpsTab();location.hash="";renderLogin();
+    clearToken();STATE.ops=false;STATE.userFeatures=[];STATE.ufLoaded=false;paintTdPicksEntry();if(window.TBOwner&&TBOwner.clearOps)TBOwner.clearOps();syncGlobalSession();paintOpsTab();location.hash="";renderLogin();
   };
   { const hl=$("homelogo"); if(hl)hl.onclick=()=>{STATE.viewAs=null;$("viewas-banner").hidden=true;$("tray").hidden=true;syncGlobalSession();enterHome();}; }
   $("dd-viewas").onclick=()=>{$("viewas-list").hidden=!$("viewas-list").hidden;};
@@ -2899,7 +2939,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
   }
   let OPS_LOAD=null;
   async function loadSessionOps(){
-    if(STATE.ops===true){ paintOpsTab(); paintViewAsEntry(); syncGlobalSession(); return; }
+    if(STATE.ops===true){ loadUserFeatures(); paintOpsTab(); paintViewAsEntry(); syncGlobalSession(); return; }
     if(OPS_LOAD) return OPS_LOAD;
     OPS_LOAD=(async function(){
       try{
@@ -2907,6 +2947,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
         if(!r||!r.ok) return;
         const me=await r.json();
         if(window.TBGlobalFlags) TBGlobalFlags.ingest(me);
+        noteUserFeatures(me);
         if(me && me.ops===true){ const flag={}; flag.ops=true; noteOps(flag); }
       }catch(e){}
       syncGlobalSession();
