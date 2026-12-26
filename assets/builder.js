@@ -1760,7 +1760,9 @@
       btn:btn, anchor:$("scherr"), id:"tipprog",
       busyLabel:"Scheduling…", sendingLabel:"Sending tip to TipBot…",
     });
-    const clientRequestId=newClientRequestId();
+    // A tip made from an imported slip carries the import's id, so TipBot can match the two.
+    const importId=(BUILD._slipDiag&&/^[\w-]{1,64}$/.test(BUILD._slipDiag.importId||""))?BUILD._slipDiag.importId:"";
+    const clientRequestId=(importId?"slipimport:"+importId+":":"")+newClientRequestId();
     const tipFields=readTipForm();
     if(tipFields.error){ reportScheduleError($("scherr"), prog, tipFields.error); return; }
     const payload={guild_id:BUILD.guildId,legs:tipFields.legs,odds:tipFields.odds,units:tipFields.units,bookmaker:tipFields.bookmaker,

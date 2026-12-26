@@ -1,3 +1,8 @@
+## 0.74.6 · 2026-12-27 · `feat` · An imported slip and its tip are matched
+
+- A tip scheduled from an imported slip sends `slipimport:<import id>:<random>` as its idempotency key instead of only the random part. TipBot 0.119.1 uses it to link the tip to its slip image in the owner's Bet Log. Retries still reuse the same key, so a tip can't post twice. Older TipBot versions treat it as any other key.
+- Tests: `tests/slip_import_key.test.js`.
+
 ## 0.74.5 · 2026-12-26 · `perf` · Live page asks TipBot for far less
 
 - `/live/` refetched the server list and the whole server page every 45 seconds. Those two add up every settled tip, so one open tab was the dearest thing on the site. They are now reused for up to 5 minutes; live tips, prop counts, fixtures and player stats still refresh every 45 seconds. The Refresh button fetches everything. Without it, a tip posted or settled in the meantime can take up to 5 minutes to appear on, or leave, `/live/`.

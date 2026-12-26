@@ -861,7 +861,7 @@
       };
     }
     BUILD.image = SLIP.imageData || null;
-    BUILD._slipDiag = { file: SLIP.file, ocr: SLIP.ocr, parsed: SLIP.parsed, guildId: gid, sport: tip.sport || reviewed.sport || "", bookie: tip.bookmaker || "" };
+    BUILD._slipDiag = { importId: SLIP.importId || "", file: SLIP.file, ocr: SLIP.ocr, parsed: SLIP.parsed, guildId: gid, sport: tip.sport || reviewed.sport || "", bookie: tip.bookmaker || "" };
     var primary = resolvePrimaryGame(matchedLegs);
     var state = TBSlipOcr.builderStateForSlip(tip, primary, { parsedLegs: matchedLegs });
     // Manual bets off (the default): a leg TipBot can't grade itself stays out of the tray.
