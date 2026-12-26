@@ -160,7 +160,7 @@ test("the row is created only for the owner when a session value exists", () => 
   assert.equal(box.children[0].className, "dd-label");
   assert.equal(box.children[1], el);
   assert.equal(box.children[2].id, "dd-logout");
-  assert.equal(el.getAttribute("target"), "_blank");
+  assert.ok(!el.getAttribute("target"));   // the home-screen app never opens a new tab
   assert.equal(el.getAttribute("rel"), "noopener noreferrer");
   assert.equal(el.getAttribute("referrerpolicy"), "no-referrer");
   assert.match(itemText(el), /Open Black Book/);

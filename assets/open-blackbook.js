@@ -145,7 +145,6 @@
     }
     var el = existing || buildItem(doc);
     el.setAttribute("href", href);
-    el.setAttribute("target", "_blank");
     el.setAttribute("rel", "noopener noreferrer");
     try { el.referrerPolicy = "no-referrer"; } catch (e) {}
     el.setAttribute("referrerpolicy", "no-referrer");

@@ -126,7 +126,7 @@
   function unreachableText(opts){
     opts=opts||{};
     if(retriesStillPending(opts)) return "";
-    if(opts.network || opts.status===0 || opts.status===502 || opts.status===503) return "Couldn't reach the bot";
+    if(opts.network || opts.status===0 || Number(opts.status)>=500) return "Couldn't reach the bot";
     return "";
   }
   // Delay until the next grid slot (period, phase offset) plus 0–1 s jitter.

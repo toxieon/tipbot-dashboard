@@ -1381,7 +1381,7 @@
     };
     if(tip.tier) queued.tier=tip.tier;
     BATCH.tips.push(queued);
-    BUILD.legs=[]; BUILD.image=null;
+    BUILD.legs=[]; BUILD.image=null; BUILD._slipDiag=null;
     clearMultiDraft(BUILD.guildId);
     renderTray();
     renderBatchTray();
@@ -1605,7 +1605,7 @@
         const warn=scheduleWarnings(j);
         prog.ok(n+" tip"+(n===1?"":"s")+" scheduled");
         clearBatch();
-        BUILD.legs=[]; BUILD.image=null;
+        BUILD.legs=[]; BUILD.image=null; BUILD._slipDiag=null;
         clearMultiDraft(guildId);
         if($("tray"))$("tray").hidden=true;
         if(window.NDConfirmPop)NDConfirmPop.show({label:n+" tips scheduled",color:"#2eaf62"});
@@ -1627,7 +1627,7 @@
           const n=tips.length;
           prog.ok(n+" tip"+(n===1?"":"s")+" scheduled");
           clearBatch();
-          BUILD.legs=[]; BUILD.image=null;
+          BUILD.legs=[]; BUILD.image=null; BUILD._slipDiag=null;
           clearMultiDraft(guildId);
           if($("tray"))$("tray").hidden=true;
           if(window.NDConfirmPop)NDConfirmPop.show({label:n+" tips scheduled",color:"#2eaf62"});
@@ -1760,7 +1760,9 @@
       btn:btn, anchor:$("scherr"), id:"tipprog",
       busyLabel:"Scheduling…", sendingLabel:"Sending tip to TipBot…",
     });
-    const clientRequestId=newClientRequestId();
+    // A tip made from an imported slip carries the import's id, so TipBot can match the two.
+    const importId=(BUILD._slipDiag&&/^[\w-]{1,64}$/.test(BUILD._slipDiag.importId||""))?BUILD._slipDiag.importId:"";
+    const clientRequestId=(importId?"slipimport:"+importId+":":"")+newClientRequestId();
     const tipFields=readTipForm();
     if(tipFields.error){ reportScheduleError($("scherr"), prog, tipFields.error); return; }
     const payload={guild_id:BUILD.guildId,legs:tipFields.legs,odds:tipFields.odds,units:tipFields.units,bookmaker:tipFields.bookmaker,
