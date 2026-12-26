@@ -1,6 +1,6 @@
 ## 0.74.5 · 2026-12-26 · `perf` · Live page asks TipBot for far less
 
-- `/live/` refetched the server list and the whole server page every 45 seconds. Those two add up every settled tip, so one open tab was the dearest thing on the site. They are now reused for up to 5 minutes; live tips, prop counts, fixtures and player stats still refresh every 45 seconds. The Refresh button fetches everything. A newly queued tip can take up to 5 minutes to show on `/live/` without it.
+- `/live/` refetched the server list and the whole server page every 45 seconds. Those two add up every settled tip, so one open tab was the dearest thing on the site. They are now reused for up to 5 minutes; live tips, prop counts, fixtures and player stats still refresh every 45 seconds. The Refresh button fetches everything. Without it, a tip posted or settled in the meantime can take up to 5 minutes to appear on, or leave, `/live/`.
 - The wet track shortlist skips its 2-minute refresh while the tab is hidden.
 - Tests: `tests/live_page_reads.test.js`.
 

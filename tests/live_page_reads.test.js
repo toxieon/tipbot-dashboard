@@ -12,9 +12,9 @@ function slowReader() {
   assert.ok(from > 0 && to > from);
   const calls = [];
   const clock = {now: 1000};
-  const state = {body: {ok: 1}};
-  const getSlow = new Function("getJson", "Date", page.slice(from, to) + "; return getSlow;")(
-    (p) => { calls.push(p); return Promise.resolve(state.body); }, {now: () => clock.now});
+  const state = {body: {ok: 1}, token: "a"};
+  const getSlow = new Function("getJson", "Date", "token", page.slice(from, to) + "; return getSlow;")(
+    (p) => { calls.push(p); return Promise.resolve(state.body); }, {now: () => clock.now}, () => state.token);
   return {getSlow, calls, clock, state};
 }
 
@@ -35,6 +35,14 @@ test("Refresh always fetches, and a failed read is not kept", async () => {
   assert.equal(await getSlow("/c"), null);
   await getSlow("/c");
   assert.equal(calls.length, 4);
+});
+
+test("another sign-in never sees the last one's servers", async () => {
+  const {getSlow, calls, state} = slowReader();
+  await getSlow("/a");
+  state.token = "b";
+  await getSlow("/a");
+  assert.equal(calls.length, 2);
 });
 
 test("live tips and prop counts still refresh on every poll", () => {
