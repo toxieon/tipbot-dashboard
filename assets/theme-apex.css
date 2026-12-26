@@ -505,6 +505,8 @@ html[data-theme="apex"] .apex-delta-down{color:var(--muted)}
 
 /* App shell. The side rail blurs. The phone bar is solid so it stays pinned while the page scrolls. */
 .apex-rail,.apex-tabs{display:none}
+/* Nothing behind these works until you sign in. */
+body:has(#login:not([hidden])) .apex-tabs{display:none!important}
 html[data-theme="apex"] .apex-rail{
   background:color-mix(in srgb, var(--bg) 88%, transparent);
   -webkit-backdrop-filter:blur(16px);

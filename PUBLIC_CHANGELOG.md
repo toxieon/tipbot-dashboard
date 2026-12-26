@@ -1,3 +1,7 @@
+## 0.74.7
+
+- Links no longer open new tabs, and a server problem no longer looks like being signed out.
+
 ## 0.74.6
 
 - Maintenance / Internal updates.

@@ -3386,9 +3386,10 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     if(!box) return;
     let msg="Racing is unavailable right now.";
     try{
-      const r=await api("/api/racing/next?limit=6",{retries:1,timeoutMs:8000});
+      // Home repaints two or three times while it starts: share one answer for a minute.
+      const r=await sharedGet("/api/racing/next?limit=6",60000,{retries:1,timeoutMs:8000});
       if(r && r.ok){
-        const d=await r.json();
+        const d=r.data;
         const races=((d&&d.races)||[]).filter(x=>x&&(x.category==="T"||x.category==="H")).slice(0,3);
         if(races.length){
           box.innerHTML=races.map(x=>{

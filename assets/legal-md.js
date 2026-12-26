@@ -19,7 +19,7 @@
       var h=relink(href.replace(/&amp;/g,"&"));
       if(!/^(\/(?!\/)|#|https:\/\/|mailto:)/i.test(h)) return txt;
       var ext=/^https:/i.test(h);
-      return '<a href="'+esc(h)+'"'+(ext?' rel="noopener" target="_blank"':'')+'>'+txt+'</a>';
+      return '<a href="'+esc(h)+'"'+(ext?' rel="noopener"':'')+'>'+txt+'</a>';
     });
     return t;
   }

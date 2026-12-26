@@ -1,3 +1,11 @@
+## 0.74.7 · 2026-12-27 · `fix` · No new tabs, clearer errors, fewer racing calls
+
+- Links in the terms window, the legal pages and the Black Book menu item open in the same window. They opened a new tab, which breaks the home-screen app.
+- Any server error (500 and up) while starting now says "Couldn't reach the bot". A plain 500 showed a bare sign-in screen, as if you had been signed out.
+- Home shares one next-races answer for a minute; it asked 2 to 3 times per start.
+- The bottom bar is hidden on the sign-in screen, where its buttons did nothing.
+- Tests: `tests/web_audit_0747.test.js`.
+
 ## 0.74.6 · 2026-12-27 · `feat` · An imported slip and its tip are matched
 
 - A tip scheduled from an imported slip sends `slipimport:<import id>:<random>` as its idempotency key instead of only the random part. TipBot 0.119.1 uses it to link the tip to its slip image in the owner's Bet Log. Retries still reuse the same key, so a tip can't post twice. Older TipBot versions treat it as any other key.
