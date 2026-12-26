@@ -3676,7 +3676,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     else if(/^(lost|loss)$/.test(st)) raw=raw||"Loss";
     else if(/^(push|void)$/.test(st)) raw=raw||st.charAt(0).toUpperCase()+st.slice(1);
     const resKey=String(raw||"").trim().toLowerCase();
-    const map={win:"Win",won:"Win",loss:"Loss",lost:"Loss",push:"Push",void:"Void"};
+    const map={win:"Win",won:"Win",loss:"Loss",lost:"Loss",push:"Push",void:"Void","partial win":"Partial Win"};
     const mapped=map[resKey]||null;
     // Real grades only — never invent Push when result empty (optimistic Manual /
     // settledFlag / status=Settled with blank result must stay Pending until TipBot sync).
@@ -3929,7 +3929,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     const unitsTxt=t.units!=null&&t.units!==""?esc(String(t.units))+"u":"";
     const oddsTxt=t.odds!=null&&t.odds!==""?"@ "+esc(String(t.odds)):"";
     const quote=[unitsTxt,oddsTxt].filter(Boolean).join(" ");
-    const right=TB.chips.render(result)+(isSettled&&/^(win|loss)$/i.test(result)?'<span class="num '+(result.toLowerCase()==="win"?"pos":"neg")+'">'+esc(u(t.profit_units))+'</span>':!isSettled&&quote?'<span class="tb-quote">'+quote+'</span>':'');
+    const right=TB.chips.render(result)+(isSettled&&/^(win|loss|partial win)$/i.test(result)?'<span class="num '+(result.toLowerCase()==="loss"?"neg":"pos")+'">'+esc(u(t.profit_units))+'</span>':!isSettled&&quote?'<span class="tb-quote">'+quote+'</span>':'');
     const tid=esc(t.tip_id||"");
     const canDel=!!tid&&(!isSettled||godOn());
     const delTitle=isSettled&&window.TBOwner&&TBOwner.settledDeleteTitle?TBOwner.settledDeleteTitle():"Delete & redact";
@@ -5491,7 +5491,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     const tipGrade=opts.tipGrade||null;
     const oc=followOutcome(t, tipGrade); const result=oc.result, settled=oc.settled;
     const profit=t.profit_units!=null?t.profit_units:(tipGrade&&tipGrade.profit_units);
-    const amount=/^(win|loss)$/i.test(result)?'<span class="num '+(result.toLowerCase()==="win"?"pos":"neg")+'">'+esc(u(profit||0))+'</span>':!settled?'<span class="tb-quote">'+esc(t.stake_units||0)+'u @ '+esc(t.odds||"")+'</span>':'';
+    const amount=/^(win|loss|partial win)$/i.test(result)?'<span class="num '+(result.toLowerCase()==="loss"?"neg":"pos")+'">'+esc(u(profit||0))+'</span>':!settled?'<span class="tb-quote">'+esc(t.stake_units||0)+'u @ '+esc(t.odds||"")+'</span>':'';
     const cname=t.community_name||t._community||"";
     const clabel=cname?'<div style="margin-top:5px"><span class="tb-comm-chip">'+esc(cname)+'</span></div>':'';
     const tid=esc(t.tip_id||"");
@@ -8266,12 +8266,12 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
       if(hosts.indexOf(host)<0)hosts.push(host);sync();
     }
   };
-  var states={win:['Win','✓'],loss:['Loss','×'],push:['Push','='],void:['Void','∅'],pending:['Pending','○']};
+  var states={win:['Win','✓'],loss:['Loss','×'],push:['Push','='],void:['Void','∅'],'partial win':['Partial win','✓'],pending:['Pending','○']};
   TB.chips = {
     render:function(result) {
       var key=typeof result==='string'?result.trim().toLowerCase():'pending';
       if(!Object.prototype.hasOwnProperty.call(states,key))key='pending';
-      return '<span class="tbchip tbchip--'+key+'"><span class="tbchip-symbol" aria-hidden="true">'+states[key][1]+'</span>'+states[key][0]+'</span>';
+      return '<span class="tbchip tbchip--'+(key==='partial win'?'win':key)+'"><span class="tbchip-symbol" aria-hidden="true">'+states[key][1]+'</span>'+states[key][0]+'</span>';
     },
     calendarClass:function(net_units,hasSettled) {
       if(hasSettled!==true||net_units===null||typeof net_units==='boolean'||(typeof net_units!=='number'&&typeof net_units!=='string')||String(net_units).trim()==='')return 'neutral';
@@ -8815,6 +8815,7 @@ async function loadPerms(gid){
       if(!$("upcoming")||$("upcoming").hidden) return;
       if(!r||!r.ok){
         const box=$("upcoming-box");
+        if(r&&r.status===403){ if(box) box.innerHTML='<div class="empty">Only this server\'s team can see its upcoming bets.</div>'; return; }
         if(box) box.innerHTML='<div class="empty">Couldn\'t load upcoming bets. <button type="button" class="btn sm" id="upc-retry">Retry</button></div>';
         const rb=$("upc-retry"); if(rb) rb.onclick=()=>openUpcoming(guildId,name);
         return;

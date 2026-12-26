@@ -16,3 +16,12 @@ test("home shares the next-races answer; no bottom bar on sign-in", () => {
   assert.match(read("index.html"), /sharedGet\("\/api\/racing\/next\?limit=6",60000/);
   assert.match(read("assets/theme-apex.css"), /body:has\(#login:not\(\[hidden\]\)\) \.apex-tabs\{display:none!important\}/);
 });
+
+test("a partial win is a settled result", () => {
+  const src = read("index.html");
+  const fn = src.slice(src.indexOf("function tipOutcome("), src.indexOf("function tipIsSettled("));
+  const tipOutcome = new Function(fn + ";return tipOutcome;")();
+  assert.deepEqual(tipOutcome({ status: "Settled", result: "Partial Win" }), { settled: true, result: "Partial Win" });
+  assert.deepEqual(tipOutcome({ status: "Settled", result: "" }), { settled: false, result: "Pending" });
+  assert.match(src, /'partial win':\['Partial win'/);
+});

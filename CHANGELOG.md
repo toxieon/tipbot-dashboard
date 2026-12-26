@@ -3,6 +3,8 @@
 - Links in the terms window, the legal pages and the Black Book menu item open in the same window. They opened a new tab, which breaks the home-screen app.
 - Any server error (500 and up) while starting now says "Couldn't reach the bot". A plain 500 showed a bare sign-in screen, as if you had been signed out.
 - Home shares one next-races answer for a minute; it asked 2 to 3 times per start.
+- A tip settled as a **Partial Win** shows as settled with its profit. It showed as Pending with grading buttons that always failed.
+- Someone who only follows a server sees that its upcoming bets are for the team, instead of a load error that Retry could never fix.
 - The bottom bar is hidden on the sign-in screen, where its buttons did nothing.
 - Tests: `tests/web_audit_0747.test.js`.
 
