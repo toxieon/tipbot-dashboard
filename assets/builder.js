@@ -1381,7 +1381,7 @@
     };
     if(tip.tier) queued.tier=tip.tier;
     BATCH.tips.push(queued);
-    BUILD.legs=[]; BUILD.image=null;
+    BUILD.legs=[]; BUILD.image=null; BUILD._slipDiag=null;
     clearMultiDraft(BUILD.guildId);
     renderTray();
     renderBatchTray();
@@ -1605,7 +1605,7 @@
         const warn=scheduleWarnings(j);
         prog.ok(n+" tip"+(n===1?"":"s")+" scheduled");
         clearBatch();
-        BUILD.legs=[]; BUILD.image=null;
+        BUILD.legs=[]; BUILD.image=null; BUILD._slipDiag=null;
         clearMultiDraft(guildId);
         if($("tray"))$("tray").hidden=true;
         if(window.NDConfirmPop)NDConfirmPop.show({label:n+" tips scheduled",color:"#2eaf62"});
@@ -1627,7 +1627,7 @@
           const n=tips.length;
           prog.ok(n+" tip"+(n===1?"":"s")+" scheduled");
           clearBatch();
-          BUILD.legs=[]; BUILD.image=null;
+          BUILD.legs=[]; BUILD.image=null; BUILD._slipDiag=null;
           clearMultiDraft(guildId);
           if($("tray"))$("tray").hidden=true;
           if(window.NDConfirmPop)NDConfirmPop.show({label:n+" tips scheduled",color:"#2eaf62"});
