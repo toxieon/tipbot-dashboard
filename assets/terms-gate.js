@@ -26,7 +26,7 @@
       +'<div class="tg-ver" id="tg-ver"></div><div class="tg-body" id="tg-body" tabindex="0"></div>'
       +'<p class="tg-msg" id="tg-msg" role="status" aria-live="polite"></p>'
       +'<label class="tg-age"><input type="checkbox" id="tg-age"> I confirm I am 18 or older.</label>'
-      +'<p class="tg-links">Also read: <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="/refund/" target="_blank" rel="noopener">Refunds</a> · <a href="/renewal/" target="_blank" rel="noopener">Renewals</a> · <a href="/cookies/" target="_blank" rel="noopener">Cookies</a> · <a href="/age/" target="_blank" rel="noopener">Age Policy</a></p>'
+      +'<p class="tg-links">Also read: <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="/renewal/">Renewals</a> · <a href="/cookies/">Cookies</a> · <a href="/age/">Age Policy</a></p>'
       +'<div class="tg-actions"><button type="button" class="tg-accept" id="tg-accept" disabled aria-describedby="tg-age-hint">Accept</button></div>'
       +'<p class="tg-hint" id="tg-age-hint">Tick the 18+ box to continue.</p></div>';
     doc.body.appendChild(o);
