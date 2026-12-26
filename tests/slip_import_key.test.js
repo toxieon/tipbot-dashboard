@@ -14,3 +14,7 @@ test("a tip from an imported slip sends the import id in its key", () => {
   for (const d of [null, {}, { importId: "" }, { importId: "a:b" }, { importId: "x".repeat(65) }]) assert.equal(key(d), "rnd");
   assert.match(read("assets/slip-ocr-ui.js"), /_slipDiag = \{ importId: SLIP\.importId/);
 });
+
+test("adding a tip to the batch forgets its slip, so the next tip can't claim it", () => {
+  assert.doesNotMatch(read("assets/builder.js"), /BUILD\.legs=\[\]; BUILD\.image=null;\n/);
+});
