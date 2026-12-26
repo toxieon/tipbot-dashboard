@@ -1,3 +1,7 @@
+## 0.74.5
+
+- Maintenance / Internal updates.
+
 ## 0.74.4
 
 - The Total profit number on Home now shows your own units from the tips you followed.
