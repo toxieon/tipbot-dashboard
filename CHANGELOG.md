@@ -1,3 +1,9 @@
+## 0.74.5 · 2026-12-26 · `perf` · Live page asks TipBot for far less
+
+- `/live/` refetched the server list and the whole server page every 45 seconds. Those two add up every settled tip, so one open tab was the dearest thing on the site. They are now reused for up to 5 minutes; live tips, prop counts, fixtures and player stats still refresh every 45 seconds. The Refresh button fetches everything. Without it, a tip posted or settled in the meantime can take up to 5 minutes to appear on, or leave, `/live/`.
+- The wet track shortlist skips its 2-minute refresh while the tab is hidden.
+- Tests: `tests/live_page_reads.test.js`.
+
 ## 0.74.4 · 2026-11-30 · `fix` · Home Total profit shows your own units
 
 - The big **Total profit** number at the top of Home (and its small chart) now shows the signed-in user's own units from the tips they reacted to or followed, across all their servers. It comes from `my_stats` on `GET /api/servers` (TipBot 0.109.1+). Someone who followed nothing sees +0.0u, not the server's record.

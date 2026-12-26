@@ -170,7 +170,11 @@
         }
       }
     }
-    timer = root.setInterval(function () { if (alive()) load(true); else stop(); }, opt.intervalMs || REFRESH_MS);
+    timer = root.setInterval(function () {
+      if (!alive()) return stop();
+      if (root.document && root.document.hidden) return;  // no reads for a tab nobody is looking at
+      load(true);
+    }, opt.intervalMs || REFRESH_MS);
     return load(false);
   }
 
