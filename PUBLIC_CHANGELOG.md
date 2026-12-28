@@ -1,3 +1,7 @@
+## 0.74.8
+
+- Server pages have a new Recap section with daily and weekly results.
+
 ## 0.74.7
 
 - Links no longer open new tabs, and a server problem no longer looks like being signed out.
