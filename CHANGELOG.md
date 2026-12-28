@@ -1,3 +1,9 @@
+## 0.75.1 · 2026-12-28 · `fix` · Apex stops redrawing itself, Live page loads
+
+- Apex rewrote unchanged text on Home, server pages and Upcoming. Its own page watcher saw each write and ran it again, every frame, so the phone never rested. Text is now written only when it changes.
+- The Live page called `queue.run`, but `createApiQueue` returns a function, so every signed-in load ended in "Couldn't reach TipBot".
+- Tests: `tests/live_page_reads.test.js`, e2e `apex-idle.spec.mjs`.
+
 ## 0.75.0 · 2026-12-28 · `feat` · Paste tip sheet: log historical tips silently
 
 - Admin Tools → Paste tip sheet gains **Log historical tips (no Discord post)**: upload or paste a history CSV, preview settled vs pending counts, then **Confirm log** with `log_only: true` (no channel post). Live **Post live tips** is unchanged.
