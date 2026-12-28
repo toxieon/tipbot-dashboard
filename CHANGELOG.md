@@ -1,3 +1,9 @@
+## 0.74.8 · 2026-12-28 · `feat` · Recap card on the server page
+
+- New **Recap** section above the Units calendar: the daily and weekly result laid out like the Discord post, with arrows to step through earlier days and weeks. Free and premium results show when the server has tip tiers on.
+- It loads only when opened (`GET /api/auto-recap/card`, TipBot 0.122.1+). On an older TipBot it says recaps aren't available yet.
+- Tests: `tests/recap_card.test.js`, e2e `recap-card.spec.mjs`.
+
 ## 0.74.7 · 2026-12-27 · `fix` · No new tabs, clearer errors, fewer racing calls
 
 - Links in the terms window, the legal pages and the Black Book menu item open in the same window. They opened a new tab, which breaks the home-screen app.
