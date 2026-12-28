@@ -1058,11 +1058,15 @@
     var qEl = hero.querySelector('[data-fact="queued"]');
     var lEl = hero.querySelector('[data-fact="live"]');
     var nEl = hero.querySelector('[data-fact="next"]');
-    if (qEl) qEl.textContent = queuedKnown ? String(queuedN) : "\u2014";
-    if (lEl) lEl.textContent = String(liveN);
+    setText(qEl, queuedKnown ? String(queuedN) : "\u2014");
+    setText(lEl, String(liveN));
     paintNext(nEl);
     if (won || lost || hasMine) hero.dataset.apexRecord = won + "-" + lost;
     if (root.TBCharts && typeof root.TBCharts.mountAll === "function") root.TBCharts.mountAll(ov);
+  }
+  /** Write only on a change: the page watcher re-runs Apex on every write, so a repeat write loops forever. */
+  function setText(el, text) {
+    if (el && el.textContent !== text) el.textContent = text;
   }
   function armServerHero() {
     var detail = doc.getElementById("detail");
@@ -1086,7 +1090,7 @@
     }
     setFigure(num, raw);
     var roiEl = hero.querySelector(".apex-hero-roi");
-    if (roiEl) roiEl.textContent = roi ? ("ROI " + (roi.textContent || "").trim()) : "";
+    setText(roiEl, roi ? ("ROI " + (roi.textContent || "").trim()) : "");
   }
   function placePill(sel) {
     if (!sel) return;
@@ -1161,7 +1165,7 @@
       var prev = g.previousElementSibling;
       if (prev && prev.classList && prev.classList.contains("apex-day")) {
         if (label === last) { if (prev.parentNode) prev.parentNode.removeChild(prev); return; }
-        prev.textContent = label;
+        setText(prev, label);
         last = label;
         return;
       }
