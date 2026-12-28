@@ -1,3 +1,9 @@
+## 0.74.9 · 2026-12-28 · `feat` · Choose how recaps look in Discord
+
+- The Recaps switches have a look for the daily and weekly posts: **Card** (default) or **Unit count** (7 and 30 days, dollars, all-time chart). Needs TipBot 0.123.1; an older one keeps posting the card.
+- Preview sends the look picked on screen, so it can be seen before saving.
+- Tests: `tests/features_recap.test.js`, e2e `features-recap.spec.mjs`.
+
 ## 0.74.8 · 2026-12-28 · `feat` · Recap card on the server page
 
 - New **Recap** section above the Units calendar: the daily and weekly result laid out like the Discord post, with arrows to step through earlier days and weeks. Free and premium results show when the server has tip tiers on.

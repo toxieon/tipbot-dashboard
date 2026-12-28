@@ -8547,7 +8547,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
         const note=$("recap-msg");
         if(note){ note.textContent="Sending preview…"; note.style.color="var(--faint)"; }
         try{
-          const r=await api("/api/auto-recap/preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({guild_id:key, kind:btn.getAttribute("data-k")})});
+          const r=await api("/api/auto-recap/preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({guild_id:key, kind:btn.getAttribute("data-k"), style:recap.styleOf(box)})});
           let j={};
           try{ j=await r.json(); }catch(e2){ j={}; }
           if(r.status===404){ if(note){ note.textContent="Admins only."; note.style.color="var(--loss)"; } return; }

@@ -26,6 +26,7 @@ function rootWith(state) {
     querySelector(sel) {
       const m = String(sel).match(/data-period="(\w+)"/);
       if (m) return inputs[m[1]] || null;
+      if (sel.startsWith(".recap-style")) return { checked: state.style === "units" };
       if (sel === "#recap-skip") return { checked: !!state.skip };
       return null;
     },
@@ -41,7 +42,7 @@ test("recap helpers stay free of private terms", () => {
 test("a fresh guild shows Daily, Weekly and Monthly off, and skip-empty on", () => {
   const fresh = { ok: true, settings: { channel_key: "recaps", skip_empty: true, daily: { enabled: false, hour: 9, minute: 0 }, weekly: { enabled: false, hour: 9, minute: 0, weekday: 0 }, monthly: { enabled: false, hour: 9, minute: 0, day: 1 } } };
   const state = JSON.parse(JSON.stringify(TB.checked(fresh, { "feat.daily_recap": false })));
-  assert.deepEqual(state, { daily: false, weekly: false, monthly: false, skip_empty: true });
+  assert.deepEqual(state, { daily: false, weekly: false, monthly: false, skip_empty: true, style: "card" });
   const htmlGroup = TB.groupHtml(state);
   assert.match(htmlGroup, /id="recap-group"/);
   assert.equal((htmlGroup.match(/class="recap-cb"/g) || []).length, 3);
@@ -81,6 +82,14 @@ test("saving sends enabled flags and keeps the Sydney schedule fields already st
   assert.equal(off.daily.hour, 9);
   assert.equal(off.weekly.weekday, 0);
   assert.equal(off.monthly.day, 1);
+});
+
+test("the recap look is shown, saved and defaults to the card", () => {
+  const stored = { ok: true, settings: { style: "units" } };
+  assert.match(TB.groupHtml(TB.checked(stored, {})), /value="units" checked/);
+  assert.match(TB.groupHtml(TB.checked({ ok: true, settings: {} }, {})), /value="card" checked/);
+  assert.equal(TB.payload(rootWith({ style: "units" }), { ok: true, settings: {} }).style, "units");
+  assert.equal(TB.payload(rootWith({}), stored).style, "card");
 });
 
 test("daily, weekly and monthly flag keys are not drawn as generic rows", () => {
