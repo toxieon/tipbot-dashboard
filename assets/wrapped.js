@@ -26,6 +26,7 @@
   var pollTimer = null;
   var pollStarted = 0;
   var refreshSeq = 0;
+  var jobSeq = 0;
   var cssReady = false;
 
   function esc(s) {
@@ -92,9 +93,18 @@
     return "auto";
   }
 
+  function clampMode(body, chosen) {
+    var want = String(chosen || "").toLowerCase();
+    if (want === "racing" && !racingAvailable(body)) want = defaultMode(body);
+    if (want === "sports" && !sportsAvailable(body)) want = defaultMode(body);
+    if (want === "sports" || want === "racing" || want === "auto") return want;
+    return defaultMode(body);
+  }
+
   function resolvedMode(body, chosen, chosenSport) {
-    if (chosenSport && isRacingSport(chosenSport)) return "racing";
-    if (chosen === "sports" || chosen === "racing") return chosen;
+    if (chosenSport && isRacingSport(chosenSport) && racingAvailable(body)) return "racing";
+    var want = clampMode(body, chosen);
+    if (want === "sports" || want === "racing") return want;
     if (racingAvailable(body) && !sportsAvailable(body)) return "racing";
     if (sportsAvailable(body) && !racingAvailable(body)) return "sports";
     return "auto";
@@ -151,11 +161,17 @@
     return /too few|not enough|insufficient|few settled|no settled/.test(t);
   }
 
+  function fewTipsCode(body) {
+    if (!body || typeof body !== "object") return false;
+    var code = String(body.code || body.error_code || body.errorCode || "").toLowerCase();
+    return /too[_-]?few|not[_-]?enough|insufficient|few[_-]?settled|no[_-]?settled|min[_-]?tips/.test(code);
+  }
+
   function errorFrom(httpStatus, body, fallback) {
     var msg = "";
     if (body && typeof body === "object") msg = body.error || body.message || body.detail || body.reason || "";
     if (typeof msg !== "string") msg = "";
-    if (fewTipsMessage(msg) || httpStatus === 400 || httpStatus === 422) {
+    if (fewTipsCode(body) || fewTipsMessage(msg)) {
       return msg || "Not enough settled tips in that period to make a recap.";
     }
     return msg || fallback || "Couldn't generate the recap video.";
@@ -226,14 +242,20 @@
     if (card && card.parentNode) card.parentNode.removeChild(card);
   }
 
-  function hide() {
+  function clearJob() {
     stopPoll();
-    allowed = false;
-    status = null;
+    jobSeq += 1;
     jobId = "";
     jobState = "";
     busy = false;
     errorText = "";
+    pollStarted = 0;
+  }
+
+  function hide() {
+    clearJob();
+    allowed = false;
+    status = null;
     unmountCard();
   }
 
@@ -311,22 +333,31 @@
     card.querySelectorAll("[data-wr-period]").forEach(function (btn) {
       btn.onclick = function () {
         period = btn.getAttribute("data-wr-period") || "30d";
+        clearJob();
         paint();
       };
     });
     card.querySelectorAll("[data-wr-mode]").forEach(function (btn) {
       btn.onclick = function () {
-        mode = btn.getAttribute("data-wr-mode") || "auto";
+        mode = clampMode(status, btn.getAttribute("data-wr-mode") || "auto");
         if (mode === "racing") sport = "";
+        clearJob();
         paint();
       };
     });
     var sportSel = card.querySelector("#wr-sport");
-    if (sportSel) sportSel.onchange = function () { sport = sportSel.value || ""; };
+    if (sportSel) sportSel.onchange = function () {
+      sport = sportSel.value || "";
+      clearJob();
+      paint();
+    };
     var guildSel = card.querySelector("#wr-guild");
     if (guildSel) guildSel.onchange = function () {
       guildId = guildSel.value || "";
-      refresh();
+      clearJob();
+      sport = "";
+      mode = "auto";
+      refresh({ resetMode: true });
     };
     var gen = card.querySelector("#wr-generate");
     if (gen) gen.onclick = function () { startRender(); };
@@ -374,7 +405,8 @@
     try { return await r.json(); } catch (e) { return null; }
   }
 
-  async function refresh() {
+  async function refresh(opts) {
+    opts = opts || {};
     if (!ctx || typeof ctx.api !== "function") return false;
     if (ctx.viewAs && ctx.viewAs()) {
       hide();
@@ -386,6 +418,11 @@
     }
     var seq = ++refreshSeq;
     var gid = pickGuild();
+    var switched = !!(opts.resetMode || (guildId && gid && String(guildId) !== String(gid)));
+    if (switched) {
+      clearJob();
+      sport = "";
+    }
     guildId = gid;
     var r;
     try {
@@ -405,13 +442,15 @@
     }
     allowed = true;
     status = body;
-    if (mode !== "sports" && mode !== "racing") mode = defaultMode(body);
+    mode = switched ? defaultMode(body) : clampMode(body, mode === "sports" || mode === "racing" || mode === "auto" ? mode : defaultMode(body));
+    if (sport && sportsOf(body).indexOf(sport) === -1) sport = "";
     paint();
     return true;
   }
 
   async function startRender() {
     if (!allowed || !ctx || busy) return;
+    var seq = ++jobSeq;
     busy = true;
     errorText = "";
     jobId = "";
@@ -432,13 +471,16 @@
         timeoutMs: 20000,
       });
     } catch (e) {
+      if (seq !== jobSeq) return;
       busy = false;
       jobState = "failed";
       errorText = "Couldn't generate the recap video.";
       paint();
       return;
     }
+    if (seq !== jobSeq) return;
     var body = await readJson(r);
+    if (seq !== jobSeq) return;
     if (!r || !r.ok) {
       busy = false;
       jobState = "failed";
@@ -456,11 +498,11 @@
     }
     jobId = id;
     pollStarted = Date.now();
-    pollJob();
+    pollJob(seq);
   }
 
-  async function pollJob() {
-    if (!jobId || !ctx) return;
+  async function pollJob(seq) {
+    if (seq !== jobSeq || !jobId || !ctx) return;
     if (Date.now() - pollStarted > POLL_LIMIT_MS) {
       busy = false;
       jobState = "failed";
@@ -468,14 +510,18 @@
       paint();
       return;
     }
+    var id = jobId;
     var r;
     try {
-      r = await ctx.api(jobPath(jobId), { retries: 1, timeoutMs: 12000 });
+      r = await ctx.api(jobPath(id), { retries: 1, timeoutMs: 12000 });
     } catch (e) {
-      pollTimer = setTimeout(pollJob, POLL_MS);
+      if (seq !== jobSeq || jobId !== id) return;
+      pollTimer = setTimeout(function () { pollJob(seq); }, POLL_MS);
       return;
     }
+    if (seq !== jobSeq || jobId !== id) return;
     var body = await readJson(r);
+    if (seq !== jobSeq || jobId !== id) return;
     if (r && (r.status === 403 || r.status === 404)) {
       busy = false;
       jobState = "failed";
@@ -500,32 +546,39 @@
     }
     jobState = st || "running";
     paint();
-    pollTimer = setTimeout(pollJob, POLL_MS);
+    pollTimer = setTimeout(function () { pollJob(seq); }, POLL_MS);
   }
 
   async function downloadJob() {
     if (!jobId || !ctx) return;
+    var seq = jobSeq;
+    var id = jobId;
     errorText = "";
     var r;
     try {
-      r = await ctx.api(downloadPath(jobId), { retries: 1, timeoutMs: 120000 });
+      r = await ctx.api(downloadPath(id), { retries: 1, timeoutMs: 120000 });
     } catch (e) {
+      if (seq !== jobSeq || jobId !== id) return;
       errorText = "Couldn't download the recap video.";
       paint();
       return;
     }
+    if (seq !== jobSeq || jobId !== id) return;
     if (!r || !r.ok) {
       var body = await readJson(r);
+      if (seq !== jobSeq || jobId !== id) return;
       errorText = errorFrom(r && r.status, body, "Couldn't download the recap video.");
       paint();
       return;
     }
     var blob;
     try { blob = await r.blob(); } catch (e) {
+      if (seq !== jobSeq || jobId !== id) return;
       errorText = "Couldn't download the recap video.";
       paint();
       return;
     }
+    if (seq !== jobSeq || jobId !== id) return;
     var name = resolvedMode(status, mode, sport) === "racing" ? "racing-wrapped.mp4" : "tipbot-wrapped.mp4";
     var url = URL.createObjectURL(blob);
     var a = root.document.createElement("a");
@@ -558,6 +611,7 @@
     racingAvailable: racingAvailable,
     sportsAvailable: sportsAvailable,
     defaultMode: defaultMode,
+    clampMode: clampMode,
     resolvedMode: resolvedMode,
     titleFor: titleFor,
     sportsOf: sportsOf,

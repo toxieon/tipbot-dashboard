@@ -64,12 +64,34 @@ test("racing channels and mixed sports pick the right mode and title", () => {
   assert.equal(W.titleFor(mixed, "racing"), "Racing Wrapped (Beta)");
 });
 
+test("resolvedMode clamps a prior racing or sports choice to the new server", () => {
+  const sportsOnly = { allowed: true, has_sports: true, sports: ["AFL"] };
+  const racingOnly = { allowed: true, racing_channel: true, sports: ["Racing"] };
+  assert.equal(W.clampMode(sportsOnly, "racing"), "sports");
+  assert.equal(W.resolvedMode(sportsOnly, "racing", ""), "sports");
+  assert.equal(W.resolvedMode(sportsOnly, "racing", "Racing"), "sports");
+  assert.equal(W.clampMode(racingOnly, "sports"), "racing");
+  assert.equal(W.resolvedMode(racingOnly, "sports", "AFL"), "racing");
+});
+
 test("job helpers and too-few-tips errors", () => {
   assert.equal(W.jobIdOf({ job_id: "j1" }), "j1");
   assert.equal(W.jobDone("completed"), true);
   assert.equal(W.jobFailed("failed"), true);
   assert.match(W.errorFrom(400, { error: "too few settled tips" }, "x"), /too few settled tips/);
-  assert.match(W.errorFrom(400, {}, "x"), /Not enough settled tips/);
+  assert.match(W.errorFrom(422, { code: "too_few_tips" }, "x"), /Not enough settled tips/);
+  assert.equal(W.errorFrom(400, { error: "invalid period" }, "Couldn't generate the recap video."), "invalid period");
+  assert.equal(W.errorFrom(400, {}, "Couldn't generate the recap video."), "Couldn't generate the recap video.");
+  assert.equal(W.errorFrom(422, {}, "Couldn't download the recap video."), "Couldn't download the recap video.");
+  assert.doesNotMatch(W.errorFrom(400, { error: "invalid sport" }, "Couldn't download the recap video."), /settled tips/);
+});
+
+test("filter and server changes reset a finished Wrapped job", () => {
+  assert.match(src, /btn\.onclick = function \(\) \{\s*period = btn\.getAttribute\("data-wr-period"\) \|\| "30d";\s*clearJob\(\);/);
+  assert.match(src, /sportSel\.onchange = function \(\) \{\s*sport = sportSel\.value \|\| "";\s*clearJob\(\);/);
+  assert.match(src, /guildSel\.onchange = function \(\) \{\s*guildId = guildSel\.value \|\| "";\s*clearJob\(\);/);
+  assert.match(src, /refresh\(\{ resetMode: true \}\)/);
+  assert.match(src, /mode = switched \? defaultMode\(body\)/);
 });
 
 test("Home wires the beta card and Apex styles it", () => {
