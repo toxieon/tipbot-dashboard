@@ -69,3 +69,12 @@ test("wet shortlist does not refresh a hidden tab", async () => {
   await tick();
   assert.equal(calls, 2);
 });
+
+test("the Live page queue runs its reads through the real request pool", async () => {
+  const line = page.match(/var queue = ([^\n]+);\n/);
+  assert.ok(line);
+  const ReqPool = require("../assets/req-pool.js");
+  const make = new Function("window", "ReqPool", "return " + line[1] + ";");
+  assert.equal(await make({ReqPool}, ReqPool).run("/api/servers?lite=1", () => Promise.resolve(7)), 7);
+  assert.equal(await make({}, undefined).run("/api/servers?lite=1", () => 8), 8);
+});

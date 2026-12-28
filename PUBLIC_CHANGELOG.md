@@ -1,3 +1,7 @@
+## 0.75.1
+
+- The Apex theme runs lighter on phones, and the Live page loads again.
+
 ## 0.74.9
 
 - Discord recaps have a second look to choose from.
