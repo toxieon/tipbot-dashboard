@@ -1,3 +1,9 @@
+## 0.75.0 · 2026-12-28 · `feat` · Paste tip sheet: log historical tips silently
+
+- Admin Tools → Paste tip sheet gains **Log historical tips (no Discord post)**: upload or paste a history CSV, preview settled vs pending counts, then **Confirm log** with `log_only: true` (no channel post). Live **Post live tips** is unchanged.
+- Historical template: `GET /api/owner/tipsheet-template?mode=history`; file picker loads CSV into the textarea client-side.
+- Tests: `tests/tipsheet_history.test.js`; `tests/split.test.js` (`bindPasteSheetUi`).
+
 ## 0.74.9 · 2026-12-28 · `feat` · Choose how recaps look in Discord
 
 - The Recaps switches have a look for the daily and weekly posts: **Card** (default) or **Unit count** (7 and 30 days, dollars, all-time chart). Needs TipBot 0.123.1; an older one keeps posting the card.

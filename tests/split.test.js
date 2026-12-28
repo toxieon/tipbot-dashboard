@@ -12,7 +12,7 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const HTML = read("index.html");
 const VERSION = "__TD_VERSION__";
 const FILES = {builder: read("assets/builder.js"), admin: read("assets/admin.js")};
-const ENTRY = {builder: ["openBuilder", "openCustom", "openRacingBuilder", "openSportsBuilder"], admin: ["pasteSheetPreview", "pasteSheetConfirm", "pasteSheetTemplate"]};
+const ENTRY = {builder: ["openBuilder", "openCustom", "openRacingBuilder", "openSportsBuilder"], admin: ["pasteSheetPreview", "pasteSheetConfirm", "pasteSheetTemplate", "bindPasteSheetUi"]};
 
 // Stand-in for the program-owner panel TipBot serves at GET /api/ops/ext.js
 // (program-owner-only; this repo never ships that file). Just enough of the
@@ -23,7 +23,11 @@ window.TBOwner = {
   adminHtml: function(s, sw) {
     return '<div class="panel" id="adminpanel"><div class="switches">' + sw + '</div>'
       + '<button id="godtoggle" aria-label="God mode"></button>'
-      + '<textarea id="paste-sheet-ta"></textarea></div>';
+      + '<div id="pastesheetbody"><textarea id="paste-sheet-ta"></textarea>'
+      + '<button type="button" id="paste-preview-btn"></button>'
+      + '<button type="button" id="paste-confirm" disabled></button>'
+      + '<span id="paste-summary"></span><div id="paste-preview"></div>'
+      + '<div id="paste-sheet-msg"></div></div></div>';
   },
   bindAdmin: function(){},
   ensureSettingsMarkup: function(){},

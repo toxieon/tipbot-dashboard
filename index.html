@@ -945,6 +945,17 @@ html[data-theme="ochre"] {--warn-ink:#f0bf79;--api-ink:#9ebdff;}
 .paste-card-meta{font-size:var(--t-foot);color:var(--muted)}
 .paste-leg{font-size:var(--t-foot);line-height:1.4;color:var(--txt);padding:2px 0}
 .paste-err{font-size:var(--t-foot);color:var(--loss-ink);margin-top:4px}
+.paste-sheet-chrome{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.paste-sheet-mode{display:flex;flex-wrap:wrap;gap:8px}
+.paste-sheet-mode-opt{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-foot);color:var(--txt);padding:8px 10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card2);cursor:pointer;min-height:44px;box-sizing:border-box}
+.paste-sheet-mode-opt:has(input:checked){border-color:var(--accent);background:var(--card)}
+.paste-sheet-mode-opt input{margin:0;flex:none}
+.paste-sheet-callout{margin:0}
+.paste-sheet-file-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.paste-sheet-file-btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card2);color:var(--txt);font:inherit;font-size:var(--t-foot);font-weight:600;cursor:pointer;min-height:44px}
+.paste-sheet-file-name{font-size:var(--t-foot);color:var(--faint);overflow:hidden;text-overflow:ellipsis;max-width:min(100%,240px)}
+html[data-theme="apex"] .paste-sheet-mode-opt{border-color:rgba(255,255,255,.12)}
+html[data-theme="apex"] .paste-sheet-mode-opt:has(input:checked){box-shadow:0 0 0 1px var(--accent)}
 
 /* Paste after the existing TB CSS. Brand colours are isolated from outcome tokens. */
 .tb-bookie{position:relative;display:inline-grid;place-items:center;flex:none;vertical-align:middle;width:var(--bookie-size,24px);height:var(--bookie-size,24px);border-radius:var(--r-xs);overflow:hidden;background:var(--card2);color:var(--txt);border-bottom:2px solid var(--bookie-color,var(--line));font-variant-numeric:tabular-nums;}
@@ -7992,6 +8003,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
   function pasteSheetPreview(){ return TD.call("admin", "pasteSheetPreview", this, arguments); }
   function pasteSheetConfirm(){ return TD.call("admin", "pasteSheetConfirm", this, arguments); }
   function pasteSheetTemplate(){ return TD.call("admin", "pasteSheetTemplate", this, arguments); }
+  function bindPasteSheetUi(){ return TD.call("admin", "bindPasteSheetUi", this, arguments); }
 
 
   let TIPSTER_FORM_GEN=0;
@@ -8139,7 +8151,10 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     wireStatsCollapse($("detail"),"stats");
     if(window.TBRecapCard) TDSec.onFirstOpen($("recap-panel"), ()=>TBRecapCard.mount($("recap-card"),{api:api,gid:s.guild_id,onUnauth:()=>renderLogin("Session expired.")}));
     wirePanelCollapse($("detail"));
-    if(isAdmin && window.TBOwner && typeof TBOwner.bindAdmin==="function") TBOwner.bindAdmin(s, tips);
+    if(isAdmin && window.TBOwner && typeof TBOwner.bindAdmin==="function"){
+      TBOwner.bindAdmin(s, tips);
+      TD.load("admin").then(function(){ if(typeof bindPasteSheetUi==="function") bindPasteSheetUi(s.guild_id); }).catch(function(){});
+    }
     $("detail").querySelectorAll(".tile.clk").forEach(el=>el.onclick=()=>{const a=el.dataset.act;
       if(a==="queued"){const fp=$("finished-panel"); const up=(fp&&!fp.hidden)?fp:($("upcoming-panel")||fp); if(up){ TDSec.open(up); up.scrollIntoView({behavior:"smooth",block:"start"}); }}
       else if(a==="followers"){openFollowers(s.guild_id,s.display_name);}});
