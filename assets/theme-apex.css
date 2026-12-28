@@ -1042,6 +1042,26 @@ html[data-theme="apex"] .ds-win-btn[aria-pressed="true"]{
   color:var(--bg);
 }
 html[data-theme="apex"] .home-stats-tile{margin-bottom:14px}
+html[data-theme="apex"] .home-wrapped{
+  cursor:default;
+  margin:0 0 14px;
+}
+html[data-theme="apex"] .home-wrapped .sname{
+  font-family:"Instrument Sans",Geist,system-ui,sans-serif;
+}
+html[data-theme="apex"] .home-wrapped .wr-periods{
+  background:var(--card);
+  border-radius:999px;
+}
+html[data-theme="apex"] .home-wrapped .wr-period[aria-pressed="true"]{
+  background:var(--txt);
+  color:var(--bg);
+}
+html[data-theme="apex"] .home-wrapped .btn,
+html[data-theme="apex"] .home-wrapped .ghost,
+html[data-theme="apex"] .home-wrapped select{
+  border-radius:999px;
+}
 
 
 /* Racing lists sit on the chooser / meetings views. Do not use .gcards there:

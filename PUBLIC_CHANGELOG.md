@@ -1,5 +1,6 @@
 ## 0.74.7
 
+- A beta recap video card can appear on Home for allowlisted accounts. Everyone else sees Home unchanged.
 - Links no longer open new tabs, and a server problem no longer looks like being signed out.
 
 ## 0.74.6

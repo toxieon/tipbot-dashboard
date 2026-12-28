@@ -52,6 +52,7 @@ async function assertNoOverflow(page) {
 test("Home at 390px: no overflow or console errors", async ({ page }) => {
   const errors = await boot(page);
   await expect(page.locator("#overview")).toBeVisible();
+  await expect(page.locator("#home-wrapped")).toHaveCount(0);
   await assertNoOverflow(page);
   assertNoConsoleErrors(errors);
 });

@@ -1,5 +1,6 @@
 ## 0.74.7 · 2026-12-27 · `fix` · No new tabs, clearer errors, fewer racing calls
 
+- Home can show a beta **TipBot Wrapped** card for allowlisted sessions. It asks `GET /api/wrapped/status` (with the active server when one is open), stays hidden unless `allowed` is true, and can render a 9:16 recap through `POST /api/wrapped/render`, job polling, and an authenticated MP4 download. Racing channels get a Racing Wrapped label and `mode`.
 - Links in the terms window, the legal pages and the Black Book menu item open in the same window. They opened a new tab, which breaks the home-screen app.
 - Any server error (500 and up) while starting now says "Couldn't reach the bot". A plain 500 showed a bare sign-in screen, as if you had been signed out.
 - Home shares one next-races answer for a minute; it asked 2 to 3 times per start.
