@@ -229,6 +229,8 @@ test.describe("features recaps", () => {
     await expect(page.locator('.recap-cb[data-period="weekly"]')).not.toBeChecked();
     await expect(page.locator('.feat-cb[data-k="feat.sport_routing"]')).not.toBeChecked();
     await page.locator('.recap-cb[data-period="daily"]').check();
+    await expect(page.locator('.recap-style[value="card"]')).toBeChecked();
+    await page.locator('.recap-style[value="units"]').check();
     await page.locator("#feat-save").click();
     await expect(page.locator("#feat-msg")).toHaveText("✓ saved", { timeout: 10000 });
     const recapPost = bag.posts.find((p) => p.path === "/api/auto-recap");
@@ -247,7 +249,7 @@ test.describe("features recaps", () => {
     await page.locator('.recap-preview[data-k="daily"]').click();
     await expect(page.locator("#recap-msg")).toHaveText("Preview sent.");
     const preview = bag.posts.find((p) => p.path === "/api/auto-recap/preview");
-    expect(preview.body).toEqual({ guild_id: "1", kind: "daily" });
+    expect(preview.body).toEqual({ guild_id: "1", kind: "daily", style: "units" });
 
     const shotDir = SHOTS;
     await page.locator("#recap-group").scrollIntoViewIfNeeded();
@@ -267,6 +269,7 @@ test.describe("features recaps", () => {
     await expect(page.locator('.recap-cb[data-period="daily"]')).toBeChecked({ timeout: 10000 });
     await expect(page.locator('.recap-cb[data-period="weekly"]')).not.toBeChecked();
     await expect(page.locator('.recap-cb[data-period="monthly"]')).not.toBeChecked();
+    await expect(page.locator('.recap-style[value="units"]')).toBeChecked();
     expect(errors).toEqual([]);
   });
 
