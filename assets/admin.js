@@ -91,7 +91,9 @@
       if(!game) missing.push("game");
       if(!selection) missing.push("selection");
       const followOn=kind==="MULTI" && seenGroups.has(group);
-      if(units==null ? !followOn : (!Number.isFinite(units)||units<=0)) missing.push("units");
+      if(units==null){
+        if(!followOn) warnings.push({row:rowNum, message:"missing units — server may default", hard:false});
+      }else if(!Number.isFinite(units)||units<=0) missing.push("units");
       if(odds!=null && Number.isFinite(odds) && odds<=1) warnings.push({row:rowNum, message:"odds ≤ 1 — will be ignored", hard:false});
       if(kind==="MULTI" && group) seenGroups.add(group);
       if(kind==="MULTI" && !group) missing.push("group");
@@ -342,7 +344,7 @@
     const ta=$("paste-sheet-ta");
     if(ta){
       ta.placeholder=logOnly
-        ?"date,sport,kind,game,selection,bet_type,odds,units,result,profit_units,group,note\n2024-03-01,Horse racing,SINGLE,Flemington R1,Mugatu,Win,3.2,1,Won,2.2,,"
+        ?"date,sport,kind,game,selection,bet_type,odds,units,result,profit_units,group,note\n2024-03-01,Racing,SINGLE,Flemington R1,Mugatu,win,3.2,1,win,2.2,,"
         :"---\nguild: …\nchannel: tips\nmemo: Optional sheet note\ntrickle_seconds: 8\n---\nkind\tgame\tplayer\tstat\tline\tside\todds\tunits\tgroup\nSINGLE\tSydney Swans v Fremantle\tChad Warner\tDisposals\t24.5\tOver\t1.85\t1\t";
     }
   }
@@ -394,14 +396,15 @@
     PASTE_SHEET.text=text;
     PASTE_SHEET.preview=parsed;
     PASTE_SHEET.sheetHash=await sheetHash(text);
+    const gid=String(guildId);
     renderPastePreview(parsed);
     if(msg){ msg.style.color="var(--faint)"; msg.textContent="Previewing…"; }
-    const payload={text:text, dry_run:true, guild_id:String(guildId)};
+    const payload={text:text, dry_run:true, guild_id:gid};
     if(logOnly) payload.log_only=true;
     try{
       const r=await api("/api/owner/import-tips",{
         method:"POST",
-        headers:{"Content-Type":"application/json","Idempotency-Key":"dry-"+PASTE_SHEET.sheetHash},
+        headers:{"Content-Type":"application/json","Idempotency-Key":"dry-"+gid+"-"+PASTE_SHEET.sheetHash},
         body:JSON.stringify(payload),
         idempotent:true
       });
@@ -437,10 +440,11 @@
         }
         if(logOnly){
           const sm=j.summary||{};
-          if(sm.settled!=null) parsed.settledCount=Number(sm.settled)||parsed.settledCount;
-          if(sm.pending!=null) parsed.pendingCount=Number(sm.pending)||parsed.pendingCount;
-          if(sm.tips!=null && Number(sm.tips)>=0) parsed.tipCount=Number(sm.tips);
-          PASTE_SHEET.dryRunOk=parsed.ok && parsed.hardErrors.length===0;
+          if(sm.settled!=null) parsed.settledCount=Number(sm.settled);
+          if(sm.pending!=null) parsed.pendingCount=Number(sm.pending);
+          const total=sm.total??sm.tips;
+          if(total!=null) parsed.tipCount=Number(total);
+          PASTE_SHEET.dryRunOk=Boolean(j.ok&&j.log_only)&&parsed.ok&&parsed.hardErrors.length===0;
         }
         renderPastePreview(parsed);
         if(msg){
@@ -480,12 +484,19 @@
     });
     if(msg){ msg.style.color="var(--faint)"; msg.textContent=logOnly?"Logging…":"Importing…"; }
     const hash=PASTE_SHEET.sheetHash || await sheetHash(text);
-    const payload={text:text, dry_run:false, guild_id:String(guildId)};
+    const gid=String(guildId);
+    const payload={text:text, dry_run:false, guild_id:gid};
     if(logOnly) payload.log_only=true;
+    function loggedCount(resp, fallback){
+      if(Number.isFinite(resp.logged_count)) return resp.logged_count;
+      if(Array.isArray(resp.logged)) return resp.logged.length;
+      const n=Number(resp.logged);
+      return Number.isFinite(n)?n:(fallback||0);
+    }
     try{
       const r=await api("/api/owner/import-tips",{
         method:"POST",
-        headers:{"Content-Type":"application/json","Idempotency-Key":"sheet-"+hash},
+        headers:{"Content-Type":"application/json","Idempotency-Key":"sheet-"+gid+"-"+hash},
         body:JSON.stringify(payload),
         idempotent:true, retries:4, onAttempt:prog.onAttempt
       });
@@ -499,7 +510,7 @@
       }
       if(r.ok && j && (j.ok!==false)){
         if(logOnly){
-          const q=j.logged!=null?j.logged:(j.count!=null?j.count:(j.tips_logged!=null?j.tips_logged:parsed.tipCount));
+          const q=loggedCount(j, parsed.tipCount);
           prog.ok("Logged "+q+" tip(s)");
           if(msg){ msg.style.color="var(--win-ink)"; msg.textContent=(j.message||("Logged "+q+" tip(s)"))+(j.replayed?" (replayed)":""); }
           toast((q!=null?q+" tip(s) logged":"Log complete"),"success");
