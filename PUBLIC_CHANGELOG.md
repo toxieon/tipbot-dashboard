@@ -1,3 +1,7 @@
+## 0.74.9
+
+- Discord recaps have a second look to choose from.
+
 ## 0.74.8
 
 - Server pages have a new Recap section with daily and weekly results.
