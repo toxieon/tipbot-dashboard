@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-<link rel="icon" href="./assets/favicon.ico?v=0.74.7-3a11b61" sizes="any">
-<link rel="icon" href="./assets/favicon.svg?v=0.74.7-3a11b61" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=0.74.7-3a11b61" sizes="180x180">
-<link rel="manifest" href="./manifest.webmanifest?v=0.74.7-3a11b61">
+<link rel="icon" href="./assets/favicon.ico?v=0.74.8-abdefef" sizes="any">
+<link rel="icon" href="./assets/favicon.svg?v=0.74.8-abdefef" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=0.74.8-abdefef" sizes="180x180">
+<link rel="manifest" href="./manifest.webmanifest?v=0.74.8-abdefef">
 <link rel="preload" as="image" href="./assets/mcg/fallback.png">
 <link rel="preload" as="fetch" href="./assets/mcg/mcg.glb" crossorigin>
-<link rel="modulepreload" href="./assets/mcg/mount.js?v=0.74.7-3a11b61" crossorigin>
+<link rel="modulepreload" href="./assets/mcg/mount.js?v=0.74.8-abdefef" crossorigin>
 <meta name="apple-mobile-web-app-title" content="TipBot">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f1a">
 <title>TipBot Dashboard</title>
-<script src="./assets/tbtime.js?v=0.74.7-3a11b61"></script>
+<script src="./assets/tbtime.js?v=0.74.8-abdefef"></script>
 <script>
 /* Theme pre-paint: set data-theme before first paint to avoid a flash (Codex #1).
    Manual theme only; old automatic prefs migrate in assets/tbtime.js. */
@@ -442,6 +442,34 @@
   .panel.collapsible > .panel-hd .panel-caret{color:var(--muted);font-size:var(--t-callout);flex:none}
   .panel.collapsible.is-collapsed > .panel-hd{margin-bottom:0}
   .panel.collapsible.is-collapsed > .panel-body{display:none}
+  /* Recap card (assets/recap-card.js) */
+  .rc-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .rc-bar .rc-tabs{margin:0}
+  .rc-nav{display:flex;align-items:center;gap:6px}
+  .rc-nav button{min-width:40px;min-height:40px;padding:4px 10px}
+  .rc-nav button:disabled{opacity:.35;cursor:default}
+  .rc-when{min-width:104px;text-align:center;font-size:var(--t-sub);font-weight:600}
+  .rc-net{font-size:clamp(2rem,9vw,2.6rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .rc-sub{color:var(--muted);font-size:var(--t-foot);font-weight:500}
+  .rc-body b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rc-row,.rc-strip{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .rc-row{margin-top:12px}
+  .rc-strip i{width:18px;height:18px;border-radius:4px;background:var(--faint);opacity:.55}
+  .rc-strip .rc-win{background:var(--win);opacity:1}
+  .rc-strip .rc-loss{background:var(--loss);opacity:1}
+  .rc-strip .rc-part{background:linear-gradient(135deg,var(--win) 50%,var(--faint) 50%);opacity:1}
+  .rc-gap{width:1px;height:18px;background:var(--muted);margin:0 6px}
+  .rc-k{color:var(--muted);font-size:var(--t-foot);font-weight:600}
+  .rc-tiers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .rc-tier{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card2)}
+  .rc-tier .rc-k{flex-basis:100%}
+  .rc-days{margin-top:12px}
+  .rc-day{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+  .rc-day .rc-strip i{width:14px;height:14px;border-radius:3px}
+  .rc-none{color:var(--faint)}
+  .rc-foot{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
+  .rc-line{display:grid;grid-template-columns:104px 1fr auto;align-items:baseline;gap:8px;padding:4px 0;font-size:var(--t-sub)}
+  .rc-what{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .panel.collapsible .panel-hd-sum{color:var(--faint);font-size:var(--t-foot);font-weight:600;margin-left:8px}
   /* P1-4: collapsible sections (TDSec). Header is a full-width tap target (>=48px);
      collapsed = header only. Quick chevron turn + short fade, no height animation. */
@@ -1405,13 +1433,13 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
   }
 }
 </style>
-<link rel="stylesheet" href="./assets/terms-gate.css?v=0.74.7-3a11b61">
+<link rel="stylesheet" href="./assets/terms-gate.css?v=0.74.8-abdefef">
 </head>
 <body>
 <a class="skip" href="#app">Skip to dashboard</a>
 <div class="wrap">
   <div id="login" class="center" hidden>
-    <div><div class="logo" style="margin:0 auto 14px;width:46px;height:46px;background:transparent"><img src="./assets/logo.svg?v=0.74.7-3a11b61" alt="TipBot" width="46" height="46" style="width:46px;height:46px;display:block"></div>
+    <div><div class="logo" style="margin:0 auto 14px;width:46px;height:46px;background:transparent"><img src="./assets/logo.svg?v=0.74.8-abdefef" alt="TipBot" width="46" height="46" style="width:46px;height:46px;display:block"></div>
     <h1>TipBot Dashboard</h1><p id="loginmsg">Sign in with the Discord account that manages your server.</p>
     <a class="btn" id="loginbtn" href="#">Log in with Discord</a>
     <form id="signupform" class="signup-au" hidden>
@@ -1422,7 +1450,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     </form></div>
   </div>
   <div id="loading" class="center"><div class="tb-loadpanel">
-    <div class="logo" style="margin:0 auto 14px;width:46px;height:46px;background:transparent"><img src="./assets/logo.svg?v=0.74.7-3a11b61" alt="TipBot" width="46" height="46" style="width:46px;height:46px;display:block"></div>
+    <div class="logo" style="margin:0 auto 14px;width:46px;height:46px;background:transparent"><img src="./assets/logo.svg?v=0.74.8-abdefef" alt="TipBot" width="46" height="46" style="width:46px;height:46px;display:block"></div>
     <h1>TipBot Dashboard</h1>
     <p id="loadingmsg" class="tb-loadpanel-label">Starting…</p>
     <div class="tb-loadpanel-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tb-loadpanel-bar"><i id="tb-loadpanel-fill"></i></div>
@@ -1431,7 +1459,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
 
   <div id="app" hidden>
     <div class="top">
-      <div class="brand"><span class="logo" id="homelogo" style="cursor:pointer;background:transparent" title="Home" role="button" tabindex="0"><img src="./assets/favicon.svg?v=0.74.7-3a11b61" alt="TipBot home" width="30" height="30" style="width:30px;height:30px;display:block"></span> TipBot <span class="sub" id="rolebadge"></span></div>
+      <div class="brand"><span class="logo" id="homelogo" style="cursor:pointer;background:transparent" title="Home" role="button" tabindex="0"><img src="./assets/favicon.svg?v=0.74.8-abdefef" alt="TipBot home" width="30" height="30" style="width:30px;height:30px;display:block"></span> TipBot <span class="sub" id="rolebadge"></span></div>
       <nav class="topnav" aria-label="Main"><a class="topnav-dash" href="./" id="nav-dash" aria-current="page">Dashboard</a><a class="topnav-live" href="./live/" title="Every live game, with your tips tracked player by player" hidden><span class="topnav-dot" aria-hidden="true"></span>Live</a></nav>
       <div class="menu"><button type="button" class="gear" id="gear" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="dropdown">⚙</button>
         <div class="dropdown" id="dropdown" hidden>
@@ -1459,7 +1487,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
             <select id="dd-gv-tz-pick"></select>
           </label>
           <div class="dd-item danger" id="dd-logout">Log out</div>
-          <div class="dd-label" id="dd-version">tipdash v0.74.7-3a11b61</div>
+          <div class="dd-label" id="dd-version">tipdash v0.74.8-abdefef</div>
         </div></div>
     </div>
     <div id="viewas-banner" class="viewas" hidden>
@@ -1486,38 +1514,39 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
 <div id="tray" class="tray" hidden></div>
 <div id="batchtray" class="batchtray" hidden></div>
 
-<script src="./assets/req-pool.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/logo_frame.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/light-data.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/lines.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/racing-legs.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/racing-track.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/afl-guernseys.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/compare-ui.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/sport-keywords.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/sport-marks.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/discover-sports.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/global-flags.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/routing.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/tip-tiers.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/scheduled-tips.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/tip-units.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/auto-recaps.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/emoji-picker.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/upcoming-split.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/espn-props.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/tb-motion.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/form-badges.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/tb-charts.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/guild-profile.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/server-view.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/follower-live.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/venues/select.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/follower-units.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/legal-md.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/terms-gate.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/cookie-consent.js?v=0.74.7-3a11b61"></script>
-<script src="./assets/open-blackbook.js?v=0.74.7-3a11b61"></script>
+<script src="./assets/req-pool.js?v=0.74.8-abdefef"></script>
+<script src="./assets/logo_frame.js?v=0.74.8-abdefef"></script>
+<script src="./assets/light-data.js?v=0.74.8-abdefef"></script>
+<script src="./assets/lines.js?v=0.74.8-abdefef"></script>
+<script src="./assets/racing-legs.js?v=0.74.8-abdefef"></script>
+<script src="./assets/racing-track.js?v=0.74.8-abdefef"></script>
+<script src="./assets/afl-guernseys.js?v=0.74.8-abdefef"></script>
+<script src="./assets/compare-ui.js?v=0.74.8-abdefef"></script>
+<script src="./assets/sport-keywords.js?v=0.74.8-abdefef"></script>
+<script src="./assets/sport-marks.js?v=0.74.8-abdefef"></script>
+<script src="./assets/discover-sports.js?v=0.74.8-abdefef"></script>
+<script src="./assets/global-flags.js?v=0.74.8-abdefef"></script>
+<script src="./assets/routing.js?v=0.74.8-abdefef"></script>
+<script src="./assets/tip-tiers.js?v=0.74.8-abdefef"></script>
+<script src="./assets/scheduled-tips.js?v=0.74.8-abdefef"></script>
+<script src="./assets/tip-units.js?v=0.74.8-abdefef"></script>
+<script src="./assets/auto-recaps.js?v=0.74.8-abdefef"></script>
+<script src="./assets/recap-card.js?v=0.74.8-abdefef"></script>
+<script src="./assets/emoji-picker.js?v=0.74.8-abdefef"></script>
+<script src="./assets/upcoming-split.js?v=0.74.8-abdefef"></script>
+<script src="./assets/espn-props.js?v=0.74.8-abdefef"></script>
+<script src="./assets/tb-motion.js?v=0.74.8-abdefef"></script>
+<script src="./assets/form-badges.js?v=0.74.8-abdefef"></script>
+<script src="./assets/tb-charts.js?v=0.74.8-abdefef"></script>
+<script src="./assets/guild-profile.js?v=0.74.8-abdefef"></script>
+<script src="./assets/server-view.js?v=0.74.8-abdefef"></script>
+<script src="./assets/follower-live.js?v=0.74.8-abdefef"></script>
+<script src="./assets/venues/select.js?v=0.74.8-abdefef"></script>
+<script src="./assets/follower-units.js?v=0.74.8-abdefef"></script>
+<script src="./assets/legal-md.js?v=0.74.8-abdefef"></script>
+<script src="./assets/terms-gate.js?v=0.74.8-abdefef"></script>
+<script src="./assets/cookie-consent.js?v=0.74.8-abdefef"></script>
+<script src="./assets/open-blackbook.js?v=0.74.8-abdefef"></script>
 <script>
 /* ===== Reusable UI assets (ND*) — inlined, self-contained ===== */
 /* =========================================================================
@@ -1864,10 +1893,10 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
   // The tip builder (assets/builder.js) and Admin Tools' Paste sheet (assets/admin.js) aren't
   // fetched on first load; TD.load() adds them the first time they're opened. They are plain
   // scripts sharing this page's globals (BUILD, BATCH, STATE, $, esc, api …), so nothing else
-  // changes. TD.version is the cache-bust token. Source keeps 0.74.7-3a11b61.
+  // changes. TD.version is the cache-bust token. Source keeps 0.74.8-abdefef.
   // The main-branch build replaces that token in the built site only.
   const TD=(window.TD=window.TD||{});
-  TD.version="0.74.7-3a11b61";
+  TD.version="0.74.8-abdefef";
   TD.loaded=TD.loaded||{};
   TD.pending=TD.pending||{};
   TD.src=function(name){ return "./assets/"+name+".js?v="+encodeURIComponent(TD.version); };
@@ -3464,7 +3493,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
   function lazyScript(name){
     if(!LAZY_JS[name]) LAZY_JS[name]=new Promise(function(res){
       const s=document.createElement("script");
-      s.src="./assets/"+name+".js?v=0.74.7-3a11b61"; s.async=true; s.setAttribute("data-lazy",name);
+      s.src="./assets/"+name+".js?v=0.74.8-abdefef"; s.async=true; s.setAttribute("data-lazy",name);
       s.onload=function(){res(true);}; s.onerror=function(){delete LAZY_JS[name];s.remove();res(false);};
       document.head.appendChild(s);
     });
@@ -8073,6 +8102,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
       +'<div class="panel" id="scheduled-panel" data-sec="scheduled" data-sec-open="1"><h3>Scheduled Tips</h3><div style="color:var(--faint);font-size:var(--t-foot);margin:-6px 0 10px;line-height:1.4">Queued tips that haven\'t posted yet. Cancel, adjust the odds or edit before they post.</div><div id="scheduled-box"><div class="empty">Loading…</div></div></div>'
       +(sv?"":sparkline(d.profit_series||[]))
       +'<div class="panel" data-sec="wlp" data-sec-sum="'+wonN+'–'+lostN+'–'+pushN+'"><h3>Win / Loss / Push · '+period+'</h3><div class="wlbar">'+wl+'</div><div class="wl-legend"><span class="lg"><span class="sw" style="background:var(--win)"></span>Won '+wonN+'</span><span class="lg"><span class="sw" style="background:var(--loss)"></span>Lost '+lostN+'</span><span class="lg"><span class="sw" style="background:var(--push)"></span>Push '+pushN+'</span><span class="lg" style="margin-left:auto">'+settledN+' settled · '+stakedN+'u staked</span></div></div>'
+      +(window.TBRecapCard?'<div class="panel" id="recap-panel" data-sec="recap" data-sec-sum="daily and weekly"><h3>Recap</h3><div id="recap-card"></div></div>':"")
       +(guildFeature(s.guild_id,"units_calendar")?renderCalendar(d.cal_month,d.daily_series):"")
       +settingsPanel
       +'<div class="panel" id="recent-panel" data-sec="recent" data-sec-sum="'+tips.settled.length+' settled"><h3>Recent tips</h3><div id="recent-box">'+se+'</div></div>';
@@ -8107,6 +8137,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     });
     wireCalendarDays($("detail"), tips.settled||[], d.daily_series||{}, {guildId:s.guild_id});
     wireStatsCollapse($("detail"),"stats");
+    if(window.TBRecapCard) TDSec.onFirstOpen($("recap-panel"), ()=>TBRecapCard.mount($("recap-card"),{api:api,gid:s.guild_id,onUnauth:()=>renderLogin("Session expired.")}));
     wirePanelCollapse($("detail"));
     if(isAdmin && window.TBOwner && typeof TBOwner.bindAdmin==="function") TBOwner.bindAdmin(s, tips);
     $("detail").querySelectorAll(".tile.clk").forEach(el=>el.onclick=()=>{const a=el.dataset.act;
@@ -8219,7 +8250,7 @@ html .ndcc-b{text-transform:none;letter-spacing:0;font-size:var(--t-body);font-w
     }
     if(!apex||document.querySelector('script[data-apex]')) return;
     var s=document.createElement('script');
-    s.src='./assets/theme-apex.js?v='+(window.TD&&TD.version?encodeURIComponent(TD.version):'0.74.7-3a11b61');
+    s.src='./assets/theme-apex.js?v='+(window.TD&&TD.version?encodeURIComponent(TD.version):'0.74.8-abdefef');
     s.async=true;
     s.setAttribute('data-apex','1');
     document.head.appendChild(s);
