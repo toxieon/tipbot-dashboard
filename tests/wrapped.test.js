@@ -80,6 +80,14 @@ test("job helpers and too-few-tips errors", () => {
   assert.equal(W.jobFailed("failed"), true);
   assert.match(W.errorFrom(400, { error: "too few settled tips" }, "x"), /too few settled tips/);
   assert.match(W.errorFrom(422, { code: "too_few_tips" }, "x"), /Not enough settled tips/);
+  assert.equal(
+    W.errorFrom(400, { error: "too_few_tips", code: "too_few_tips", message: "Need at least 5 settled tips in this window." }, "x"),
+    "Need at least 5 settled tips in this window."
+  );
+  assert.equal(
+    W.errorFrom(409, { error: "render_in_progress", message: "A recap is already rendering." }, "Couldn't generate the recap video."),
+    "A recap is already rendering."
+  );
   assert.equal(W.errorFrom(400, { error: "invalid period" }, "Couldn't generate the recap video."), "invalid period");
   assert.equal(W.errorFrom(400, {}, "Couldn't generate the recap video."), "Couldn't generate the recap video.");
   assert.equal(W.errorFrom(422, {}, "Couldn't download the recap video."), "Couldn't download the recap video.");

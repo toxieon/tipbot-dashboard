@@ -163,13 +163,13 @@
 
   function fewTipsCode(body) {
     if (!body || typeof body !== "object") return false;
-    var code = String(body.code || body.error_code || body.errorCode || "").toLowerCase();
+    var code = String(body.code || body.error || body.error_code || body.errorCode || "").toLowerCase();
     return /too[_-]?few|not[_-]?enough|insufficient|few[_-]?settled|no[_-]?settled|min[_-]?tips/.test(code);
   }
 
   function errorFrom(httpStatus, body, fallback) {
     var msg = "";
-    if (body && typeof body === "object") msg = body.error || body.message || body.detail || body.reason || "";
+    if (body && typeof body === "object") msg = body.message || body.error || body.detail || body.reason || "";
     if (typeof msg !== "string") msg = "";
     if (fewTipsCode(body) || fewTipsMessage(msg)) {
       return msg || "Not enough settled tips in that period to make a recap.";
